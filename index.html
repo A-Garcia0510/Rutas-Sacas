@@ -34,7 +34,7 @@
     </nav>
   </div>
   <div class="sbar" id="sbar">
-    <input id="scIn" autocomplete="off" placeholder="Escanear contenedor o saca…  (tecla /)" aria-label="Escanear contenedor o saca">
+    <input id="scIn" autocomplete="off" placeholder="Escanea o busca: contenedor, saca, ID o isla…  (tecla /)" aria-label="Escanear o buscar contenedor, saca, ID o isla">
     <button class="pri" id="scGo">Buscar</button>
     <span class="last" id="scLast"></span>
     <div class="spanel" id="scPanel" hidden><button class="x" id="scX" aria-label="Cerrar resultado">✕</button><div id="scOut" class="sout"></div></div>
@@ -65,7 +65,7 @@
     <div>
       <div class="tools">
         <div class="seg2" id="flt" role="group" aria-label="Filtrar rutas"><button data-fl="all" aria-pressed="true">Todo</button><button data-fl="pend" aria-pressed="false">Pendiente</button><button data-fl="ok" aria-pressed="false">Asignado</button></div>
-        <input id="fq" type="search" placeholder="Buscar contenedor o n.º de saca" aria-label="Buscar">
+        <div class="fqw"><input id="fq" type="search" autocomplete="off" placeholder="Filtrar: contenedor, saca, ID o isla (acepta QR)" aria-label="Filtrar rutas por contenedor, saca, ID o isla"><span class="fqn" id="fqN" aria-live="polite"></span><button class="fqb" id="fqP" hidden aria-label="Coincidencia anterior" title="Anterior (Shift+Enter)">▲</button><button class="fqb" id="fqS" hidden aria-label="Siguiente coincidencia" title="Siguiente (Enter)">▼</button></div>
         <div class="seg2" id="dens" role="group" aria-label="Densidad"><button data-dn="c" aria-pressed="true">Cómodo</button><button data-dn="k" aria-pressed="false">Compacto</button></div>
       </div>
       <div id="out"></div>

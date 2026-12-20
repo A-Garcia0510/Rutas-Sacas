@@ -96,3 +96,9 @@ details.next summary{cursor:pointer;font-weight:600}
 .ct .ad{min-height:28px;font-size:11px;padding:0 7px}
 .esac{color:var(--mute);font-size:13px}
 body.dense .ct td{padding:2px 8px}body.dense .rh{padding:6px 12px}body.dense .ih{padding:8px 12px}body.dense .chip .c{min-height:26px}body.dense .ic{margin-bottom:10px}
+.fqw{flex:1 1 260px;display:flex;align-items:center;gap:4px}.fqw input{flex:1;min-width:0}
+.fqn{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap;padding:0 4px}.fqn.none{color:var(--red)}
+.fqb{min-height:38px;width:38px;padding:0;font-size:12px}
+.chip.fhit{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.ct tr.cur td{box-shadow:inset 0 3px 0 var(--acc),inset 0 -3px 0 var(--acc)}.ct tr.cur td:first-child{box-shadow:inset 3px 3px 0 var(--acc),inset 0 -3px 0 var(--acc)}
+.ic.cur{outline:3px solid var(--acc);outline-offset:2px}

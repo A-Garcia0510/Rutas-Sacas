@@ -8,8 +8,10 @@ import { clearMarks } from '../models/marks.model.js';
 import { guardarHoy } from '../models/historial.model.js';
 import { rutaConCabecera, todoTxt } from '../models/export.model.js';
 import { itemFromPlan } from '../models/etiquetas.model.js';
-import { vista, rKey, renderRutas, setFiltro, setDensidad } from '../views/programar.view.js';
+import { vista, rKey, renderRutas, setFiltro, setDensidad, irCoincidencia } from '../views/programar.view.js';
+import { parseQR, qrTexto } from '../models/lector.model.js';
 import { cellClick } from './shared.controller.js';
+import { go } from './router.controller.js';
 import { openZoom } from './zoom.controller.js';
 
 const ids = s => s.split('.').map(Number);
@@ -20,6 +22,19 @@ function irAIsla(k) {
   const y = el.getBoundingClientRect().top + scrollY - ($('#top').offsetHeight + 12);
   scrollTo({ top: y, behavior: reducedMotion() ? 'auto' : 'smooth' });
   el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200);
+}
+
+/* abre la ruta (aunque esté plegada o filtrada) y resalta el contenedor */
+export function irAContenedor(pi, ri, k) {
+  const p = state.plan[pi]; if (!p) return;
+  vista.fq = ''; $('#fq').value = ''; setFiltro('all');
+  vista.openR.add(rKey(p.L, ri));
+  renderRutas();
+  go('programar');
+  const el = $(`#c-${pi}-${ri}-${k}`) || $('#isla-' + pi); if (!el) return;
+  const y = el.getBoundingClientRect().top + scrollY - ($('#top').offsetHeight + 60);
+  scrollTo({ top: y, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  el.classList.add('goto'); setTimeout(() => el.classList.remove('goto'), 1800);
 }
 
 function agregarIsla() {
@@ -74,6 +89,29 @@ function onOutChange(e) {
   if (warn) toast(warn);
 }
 
+/* filtro de la lista: escribe o escanea; Enter / Shift+Enter recorre los resultados, Esc limpia */
+function initFiltro() {
+  const fq = $('#fq');
+  let t;
+  const aplicar = v => { clearTimeout(t); vista.fq = v; renderRutas(); };
+  fq.addEventListener('input', () => {
+    clearTimeout(t);
+    if (/[{}"]/.test(fq.value)) return;          // QR a medio leer: esperar el Enter del lector
+    t = setTimeout(() => aplicar(fq.value), 120);
+  });
+  fq.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { fq.value = ''; aplicar(''); return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const q = parseQR(fq.value);
+    if (q) fq.value = qrTexto(q);               // QR escaneado → se filtra por su contenedor/saca
+    if (fq.value !== vista.fq) { aplicar(fq.value); irCoincidencia(1); }
+    else irCoincidencia(e.shiftKey ? -1 : 1);
+  });
+  $('#fqP').addEventListener('click', () => irCoincidencia(-1));
+  $('#fqS').addEventListener('click', () => irCoincidencia(1));
+}
+
 export function init() {
   $('#isl').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) irAIsla(b.dataset.go); });
   $('#out').addEventListener('click', onOutClick);
@@ -93,7 +131,7 @@ export function init() {
   });
 
   $$('#flt [data-fl]').forEach(b => b.addEventListener('click', () => { setFiltro(b.dataset.fl); renderRutas(); }));
-  $('#fq').addEventListener('input', () => { vista.fq = $('#fq').value; renderRutas(); });
+  initFiltro();
 
   const dn = readRaw('dens') || 'c';
   setDensidad(dn);

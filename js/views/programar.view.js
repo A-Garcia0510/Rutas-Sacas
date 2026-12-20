@@ -3,9 +3,10 @@ import { $, $$, esc, nf, plural } from '../core/dom.js';
 import { state } from '../models/state.js';
 import { sacaCol, sacaTag, serieNex, dcKeys } from '../models/sacas.model.js';
 import { cellBtn, qrBtn, progPill } from './components.js';
+import { buscarEnPlan } from '../models/buscador.model.js';
 
 /* estado propio de la vista (no se guarda) */
-export const vista = { flt: 'all', fq: '', openR: new Set() };
+export const vista = { flt: 'all', fq: '', openR: new Set(), cur: -1 };
 export const rKey = (L, ri) => L + '#' + ri;
 
 /* índice lateral: resumen y avance por isla */
@@ -34,18 +35,19 @@ function dcSel(pi, ri, k, j, s) {
 
 const tieneQR = s => !!s.id && !s.est && (s.t === 'DC' ? !!state.dcs[s.n] : !!state.scat[serieNex(+s.n)]);
 
-function chip(pi, ri, k, j, s) {
-  return `<span class="chip"><button class="ty dy" style="--dc:${sacaCol(s)}" title="Clic para cambiar a ${s.t === 'DC' ? 'NEX' : 'DC'}" data-tp="${pi}" data-ri="${ri}" data-k="${k}" data-j="${j}">${sacaTag(s)}</button>`
+function chip(pi, ri, k, j, s, hit) {
+  return `<span class="chip${hit ? ' fhit' : ''}"><button class="ty dy" style="--dc:${sacaCol(s)}" title="Clic para cambiar a ${s.t === 'DC' ? 'NEX' : 'DC'}" data-tp="${pi}" data-ri="${ri}" data-k="${k}" data-j="${j}">${sacaTag(s)}</button>`
     + (s.t === 'DC' ? dcSel(pi, ri, k, j, s) : cellBtn('n', nf.format(+s.n), s.n))
     + cellBtn('id', s.id)
     + qrBtn(`${pi}.${ri}.${k}.${j}`, tieneQR(s), (s.t === 'DC' ? 'DC ' : 'NEX ') + s.n)
     + `<button class="rm" data-rm="${pi}" data-ri="${ri}" data-k="${k}" data-j="${j}" aria-label="Quitar saca">✕</button></span>`;
 }
 
-function filaContenedor(pi, ri, r, c, k, hit) {
+function filaContenedor(pi, ri, r, c, k, H) {
+  const hit = H && H.conts.has(`${pi}.${ri}.${k}`);
   const m = k === r.cont.length - 1;
-  return `<tr class="${c.sac.length ? '' : 'empty'}${m ? ' mr' : ''}${hit ? ' hl' : ''}"><td class="cn"><span class="cnm">${cellBtn('n', c.n)}${qrBtn(`${pi}.${ri}.${k}`, !!c.id, c.n)}${m ? '<span class="md">MADRE</span>' : ''}</span><div class="cid">${c.id ? cellBtn('id', c.id) : '<span class="dc">sin ID</span>'}</div></td>
-    <td><div class="sacs">${c.sac.map((s, j) => chip(pi, ri, k, j, s)).join('')}
+  return `<tr id="c-${pi}-${ri}-${k}" class="${c.sac.length ? '' : 'empty'}${m ? ' mr' : ''}${hit ? ' hl' : ''}"><td class="cn"><span class="cnm">${cellBtn('n', c.n)}${qrBtn(`${pi}.${ri}.${k}`, !!c.id, c.n)}${m ? '<span class="md">MADRE</span>' : ''}</span><div class="cid">${c.id ? cellBtn('id', c.id) : '<span class="dc">sin ID</span>'}</div></td>
+    <td><div class="sacs">${c.sac.map((s, j) => chip(pi, ri, k, j, s, H && H.sacas.has(`${pi}.${ri}.${k}.${j}`))).join('')}
       ${c.sac.length < 3 ? ['N', 'D'].map(t => `<button class="ad${t === 'D' ? ' d' : ''}" data-add="${t}" data-pi="${pi}" data-ri="${ri}" data-k="${k}" aria-label="Agregar ${t === 'D' ? 'DC' : 'NEX'} a ${esc(c.n)}">+ ${t === 'D' ? 'DC' : 'NEX'}</button>`).join('') : ''}${c.sac.length ? '' : '<span class="esac">sin sacas</span>'}</div></td></tr>`;
 }
 
@@ -65,26 +67,59 @@ function encabezadoRuta(pi, ri, r, ro, k, nRutas) {
 /* tarjetas de isla con rutas editables, plegado, filtro y búsqueda */
 export function renderRutas() {
   const { plan, isl, cat } = state, { flt, fq, openR } = vista;
-  const q = fq.trim().toUpperCase().replace(/\./g, '');
-  const hitC = c => q && (c.n.toUpperCase().includes(q) || String(c.id).includes(q) || c.sac.some(x => String(x.n).includes(q) || String(x.id) === q));
+  const q = fq.trim(), H = q ? coincidencias(q) : null;
+  const rutaHit = (pi, ri, r) => H.islas.has(pi) || r.cont.some((c, k) => H.conts.has(`${pi}.${ri}.${k}`));
   const html = plan.map((p, pi) => {
     const i = isl[pi];
     const rts = p.rutas.map((r, ri) => {
       if (flt === 'pend' && r.ok) return ''; if (flt === 'ok' && !r.ok) return '';
-      if (q && !r.cont.some(hitC)) return '';
+      if (q && !rutaHit(pi, ri, r)) return '';
       const ro = i.r[ri], k = rKey(p.L, ri), open = !r.ok || openR.has(k) || q;
       if (!open) {
         const n = r.nN + r.nD;
         return `<div class="fold"><b>✓ Ruta ${ri + 1} · ${esc(r.rango.replace(' a ', ' → '))}</b><small>madre ${esc(r.madre)} · ${n} saca${plural(n)}</small><button data-open="${esc(k)}">Ver</button><button data-ok="${pi}.${ri}">Desmarcar</button></div>`;
       }
       return encabezadoRuta(pi, ri, r, ro, k, i.r.length)
-        + `<div style="overflow-x:auto"><table class="ct"><tbody>${r.cont.map((c, k2) => filaContenedor(pi, ri, r, c, k2, hitC(c))).join('') || '<tr><td class="esac">Sin contenedores: usa + en Cont.</td></tr>'}</tbody></table></div>`;
+        + `<div style="overflow-x:auto"><table class="ct"><tbody>${r.cont.map((c, k2) => filaContenedor(pi, ri, r, c, k2, H)).join('') || '<tr><td class="esac">Sin contenedores: usa + en Cont.</td></tr>'}</tbody></table></div>`;
     }).join('');
     if (!rts && (flt !== 'all' || q)) return '';
     const allOk = p.rutas.length && p.rutas.every(r => r.ok);
     return `<div class="ic" id="isla-${pi}"><div class="ih"${allOk ? ' style="background:light-dark(#eefaf1,#13261a);border-color:var(--ok)"' : ''}><input class="l" data-il="${pi}" maxlength="3" value="${esc(i.l)}" aria-label="Letra de la isla"><h3>Isla ${esc(p.L)}<small>${p.nC} contenedores · ${p.nN} NEX${p.nD ? ` + ${p.nD} DC` : ''}</small></h3><span class="ids ${cat[p.L] ? 'si' : 'no'}">${cat[p.L] ? 'IDs ✓' : 'sin IDs'}</span><button data-addr="${pi}">+ Ruta</button><button class="x" data-del="${pi}" aria-label="Quitar isla ${esc(p.L)}">✕</button></div>${rts || '<p class="next" style="padding:0 14px">Sin rutas.</p>'}</div>`;
   }).join('');
   $('#out').innerHTML = html || `<p class="next">${q ? 'Nada coincide con la búsqueda.' : flt === 'pend' ? '✓ No quedan rutas pendientes.' : flt === 'ok' ? 'Aún no hay rutas asignadas.' : 'Agrega una isla en el panel de la izquierda.'}</p>`;
+  vista.cur = -1;
+  contador();
+}
+
+/* contenedores, sacas e islas que coinciden con el filtro (misma lógica que el buscador de arriba) */
+function coincidencias(q) {
+  const H = { conts: new Set(), sacas: new Set(), islas: new Set() };
+  buscarEnPlan(q).forEach(m => {
+    if (m.tipo === 'isla') return H.islas.add(m.pi);
+    H.conts.add(`${m.pi}.${m.ri}.${m.k}`);
+    if (m.tipo === 'saca') H.sacas.add(`${m.pi}.${m.ri}.${m.k}.${m.j}`);
+  });
+  return H;
+}
+
+/* elementos a recorrer con ▲▼: filas resaltadas, o tarjetas de isla si se buscó una isla */
+const objetivos = () => { const f = $$('#out tr.hl'); return f.length ? f : (vista.fq.trim() ? $$('#out .ic') : []); };
+
+function contador() {
+  const n = objetivos().length, on = !!vista.fq.trim();
+  $('#fqN').textContent = !on ? '' : !n ? 'sin resultados' : vista.cur < 0 ? `${n} resultado${plural(n)}` : `${vista.cur + 1} de ${n}`;
+  $('#fqN').classList.toggle('none', on && !n);
+  $('#fqP').hidden = $('#fqS').hidden = n < 2;
+}
+
+/* salta a la coincidencia siguiente (+1) o anterior (-1) */
+export function irCoincidencia(d) {
+  const els = objetivos(); if (!els.length) return contador();
+  vista.cur = vista.cur < 0 ? (d > 0 ? 0 : els.length - 1) : (vista.cur + d + els.length) % els.length;
+  els.forEach((e, i) => e.classList.toggle('cur', i === vista.cur));
+  const el = els[vista.cur], y = el.getBoundingClientRect().top + scrollY - ($('#top').offsetHeight + 70);
+  scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  contador();
 }
 
 /* barra de avance del día */

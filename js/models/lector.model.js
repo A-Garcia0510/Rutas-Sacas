@@ -41,6 +41,9 @@ export function skParse(raw) {
   return { id: id ? id.n : undefined, num: n ? n.n : undefined, dc: /\bdc\b|dc[-_ ]?\d/i.test(raw) };
 }
 
+/* texto buscable de una etiqueta leída (G5_AM1, DC515, 10200) */
+export const qrTexto = q => q.kind === 'cont' ? `${q.L}${q.n}_${q.cic}` : q.kind === 'dc' ? 'DC' + q.num : String(q.num);
+
 export const qName = q => q.kind === 'cont' ? `${q.L}${q.n}_${q.cic}` : q.kind === 'dc' ? `DC ${q.num}` : `NEX ${nf.format(q.num)}`;
 
 /* ¿este ID ya pertenece a otra etiqueta? */
