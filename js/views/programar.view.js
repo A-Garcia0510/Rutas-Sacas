@@ -47,7 +47,7 @@ function chip(pi, ri, k, j, s, hit) {
 function filaContenedor(pi, ri, r, c, k, H) {
   const hit = H && H.conts.has(`${pi}.${ri}.${k}`);
   const m = k === r.cont.length - 1;
-  return `<tr id="c-${pi}-${ri}-${k}" class="${c.sac.length ? '' : 'empty'}${m ? ' mr' : ''}${hit ? ' hl' : ''}"><td class="cn"><span class="cnm">${cellBtn('n', c.n)}${qrBtn(`${pi}.${ri}.${k}`, !!c.id, c.n)}${m ? '<span class="md">MADRE</span>' : ''}</span><div class="cid">${c.id ? cellBtn('id', c.id) : '<span class="dc">sin ID</span>'}</div></td>
+  return `<tr id="c-${pi}-${ri}-${k}" class="${c.sac.length ? '' : 'empty'}${m ? ' mr' : ''}${hit ? ' fmatch' : ''}"><td class="cn"><span class="cnm">${cellBtn('n', c.n)}${qrBtn(`${pi}.${ri}.${k}`, !!c.id, c.n)}${m ? '<span class="md">MADRE</span>' : ''}</span><div class="cid">${c.id ? cellBtn('id', c.id) : '<span class="dc">sin ID</span>'}</div></td>
     <td><div class="sacs">${c.sac.map((s, j) => chip(pi, ri, k, j, s, H && H.sacas.has(`${pi}.${ri}.${k}.${j}`))).join('')}
       ${c.sac.length < 3 ? ['N', 'D'].map(t => `<button class="ad${t === 'D' ? ' d' : ''}" data-add="${t}" data-pi="${pi}" data-ri="${ri}" data-k="${k}" aria-label="Agregar ${t === 'D' ? 'DC' : 'NEX'} a ${esc(c.n)}">+ ${t === 'D' ? 'DC' : 'NEX'}</button>`).join('') : ''}${c.sac.length ? '' : '<span class="esac">sin sacas</span>'}</div></td></tr>`;
 }
@@ -107,7 +107,7 @@ function coincidencias(q) {
 }
 
 /* elementos a recorrer con ▲▼: filas resaltadas, o tarjetas de isla si se buscó una isla */
-const objetivos = () => { const f = $$('#out tr.hl'); return f.length ? f : (vista.fq.trim() ? $$('#out .ic') : []); };
+const objetivos = () => { const f = $$('#out tr.fmatch'); return f.length ? f : (vista.fq.trim() ? $$('#out .ic') : []); };
 
 function contador() {
   const n = objetivos().length, on = !!vista.fq.trim();
