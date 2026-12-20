@@ -11,3 +11,6 @@ input{min-height:44px;border-radius:8px;border:1px solid var(--line);background:
 label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:5px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
+.firma{text-align:center;padding:8px 16px 14px;font-size:11px;color:var(--mute);opacity:.35;letter-spacing:.02em;user-select:none;transition:opacity .3s}.firma:hover{opacity:.8}
+/* el pie queda al fondo de la pantalla aunque haya poco contenido */
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}body>main{flex:1 0 auto;width:100%}.firma{flex-shrink:0}
