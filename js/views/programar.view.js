@@ -3,10 +3,11 @@ import { $, $$, esc, nf, plural } from '../core/dom.js';
 import { state } from '../models/state.js';
 import { sacaCol, sacaTag, serieNex, dcKeys } from '../models/sacas.model.js';
 import { cellBtn, qrBtn, progPill } from './components.js';
-import { buscarEnPlan } from '../models/buscador.model.js';
+import { buscarEnPlan, buscarEnCatalogos } from '../models/buscador.model.js';
+import { tarjeta, tarjetaIsla, bloque } from './resultados.view.js';
 
 /* estado propio de la vista (no se guarda) */
-export const vista = { flt: 'all', fq: '', openR: new Set(), cur: -1 };
+export const vista = { flt: 'all', fq: '', openR: new Set(), cur: -1, ms: [], cat: [] };
 export const rKey = (L, ri) => L + '#' + ri;
 
 /* índice lateral: resumen y avance por isla */
@@ -68,6 +69,7 @@ function encabezadoRuta(pi, ri, r, ro, k, nRutas) {
 export function renderRutas() {
   const { plan, isl, cat } = state, { flt, fq, openR } = vista;
   const q = fq.trim(), H = q ? coincidencias(q) : null;
+  if (!q) { vista.ms = []; vista.cat = []; }
   const rutaHit = (pi, ri, r) => H.islas.has(pi) || r.cont.some((c, k) => H.conts.has(`${pi}.${ri}.${k}`));
   const html = plan.map((p, pi) => {
     const i = isl[pi];
@@ -94,7 +96,9 @@ export function renderRutas() {
 /* contenedores, sacas e islas que coinciden con el filtro (misma lógica que el buscador de arriba) */
 function coincidencias(q) {
   const H = { conts: new Set(), sacas: new Set(), islas: new Set() };
-  buscarEnPlan(q).forEach(m => {
+  vista.ms = buscarEnPlan(q);
+  vista.cat = vista.ms.length ? [] : buscarEnCatalogos(q);
+  vista.ms.forEach(m => {
     if (m.tipo === 'isla') return H.islas.add(m.pi);
     H.conts.add(`${m.pi}.${m.ri}.${m.k}`);
     if (m.tipo === 'saca') H.sacas.add(`${m.pi}.${m.ri}.${m.k}.${m.j}`);
@@ -110,6 +114,21 @@ function contador() {
   $('#fqN').textContent = !on ? '' : !n ? 'sin resultados' : vista.cur < 0 ? `${n} resultado${plural(n)}` : `${vista.cur + 1} de ${n}`;
   $('#fqN').classList.toggle('none', on && !n);
   $('#fqP').hidden = $('#fqS').hidden = n < 2;
+  infoFiltro();
+}
+
+/* ficha del resultado actual (o del primero) encima de la lista */
+function infoFiltro() {
+  const box = $('#fqInfo');
+  if (!vista.fq.trim()) { box.innerHTML = ''; return; }
+  const els = objetivos(), el = els[Math.max(0, vista.cur)];
+  let m = null;
+  if (el && el.tagName === 'TR') {
+    const [pi, ri, k] = el.id.slice(2).split('-').map(Number), mismo = x => x.pi === pi && x.ri === ri && x.k === k;
+    m = vista.ms.find(x => x.tipo === 'saca' && mismo(x)) || vista.ms.find(x => x.tipo === 'cont' && mismo(x));
+  } else if (el) m = vista.ms.find(x => x.tipo === 'isla' && 'isla-' + x.pi === el.id);
+  if (m) box.innerHTML = m.tipo === 'isla' ? tarjetaIsla(m) : tarjeta(m, { ir: false });
+  else box.innerHTML = vista.cat.length ? bloque([], vista.cat) : '';
 }
 
 /* salta a la coincidencia siguiente (+1) o anterior (-1) */

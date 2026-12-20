@@ -2,6 +2,8 @@
    Devuelve coincidencias con su ubicación (isla, ruta, contenedor) para mostrar y actuar. */
 import { state } from './state.js';
 import { serieNex, skId, esNex, diaNex } from './sacas.model.js';
+import { findById, contName } from './islas.model.js';
+import { num } from './config.model.js';
 
 /* normaliza: mayúsculas, sin puntos ni espacios ("10.200" → "10200", "dc 515" → "DC515") */
 export const norm = q => String(q).toUpperCase().replace(/[.\s]/g, '');
@@ -42,4 +44,43 @@ export function nexFueraDePlan(raw) {
   if (!Number.isInteger(n) || !esNex(n)) return null;
   const rf = state.scat[serieNex(n)];
   return { n, dia: diaNex(n), id: rf ? skId(rf, n) : null };
+}
+
+/* ---------- catálogos: lo que existe aunque no esté en la programación de hoy ---------- */
+
+/* devuelve [{ tipo:'contCat', o, n } | { tipo:'nexCat', n, id, dia, porId } | { tipo:'dcCat', d }],
+   sin repetir lo que ya aparece en la programación */
+export function buscarEnCatalogos(raw) {
+  const q = norm(raw), dc = /^DC(\d+)$/.exec(q), qn = dc ? dc[1] : q, out = [];
+  const enPlan = new Set();
+  state.plan.forEach(p => p.rutas.forEach(r => r.cont.forEach(c => {
+    enPlan.add('c:' + c.n.toUpperCase());
+    c.sac.forEach(x => enPlan.add((x.t === 'DC' ? 'd:' : 'x:') + x.n));
+  })));
+  const add = (key, o) => { if (!enPlan.has(key)) { enPlan.add(key); out.push(o); } };
+
+  const nm = /^([A-Z]+)(\d+)(?:_[A-Z0-9]+)?$/.exec(q);
+  if (nm && state.cat[nm[1]]) { const o = state.cat[nm[1]]; add('c:' + contName(o, +nm[2]), { tipo: 'contCat', o, n: +nm[2] }); }
+  if (/^\d+$/.test(qn)) {
+    const n = +qn;
+    if (!dc) {
+      const f = findById(n); if (f) add('c:' + contName(f.o, f.n), { tipo: 'contCat', o: f.o, n: f.n });
+      if (esNex(n)) { const rf = state.scat[serieNex(n)]; add('x:' + n, { tipo: 'nexCat', n, id: rf ? skId(rf, n) : null, dia: diaNex(n) }); }
+      /* buscar como ID de una NEX solo si no es claramente un n.º de saca (con punto o ya asignado hoy) */
+      if (!/\./.test(raw) && !enPlan.has('x:' + n)) for (const o of Object.values(state.scat)) {
+        const k = (n - o.refId) / num('sStep', 7), m = o.refNum + k;
+        if (Number.isInteger(k) && serieNex(m) === o.serie) add('x:' + m, { tipo: 'nexCat', n: m, id: n, dia: diaNex(m), porId: true });
+      }
+    }
+    Object.values(state.dcs).forEach(d => { if (String(d.num) === qn || String(d.id) === qn) add('d:' + d.num, { tipo: 'dcCat', d }); });
+  }
+  return out;
+}
+
+/* contexto de una isla del catálogo en la programación de hoy */
+export function islaHoy(L) {
+  const pi = state.plan.findIndex(p => p.L === L);
+  if (pi < 0) return null;
+  const p = state.plan[pi], conts = p.rutas.flatMap(r => r.cont);
+  return { pi, rutas: p.rutas.length, desde: conts[0] && conts[0].n, hasta: conts.length && conts[conts.length - 1].n };
 }

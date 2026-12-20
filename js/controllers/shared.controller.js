@@ -8,12 +8,42 @@ import { regHtml } from '../views/lector.view.js';
 import * as headerView from '../views/header.view.js';
 import * as scanView from '../views/scan.view.js';
 import { state } from '../models/state.js';
+import { toggleOk } from '../models/programacion.model.js';
+import { rutaConCabecera } from '../models/export.model.js';
+import { itemFromPlan, itemCatalogo } from '../models/etiquetas.model.js';
+import { listaTxt, usados, largoCatalogo } from '../models/islas.model.js';
+import { openZoom } from './zoom.controller.js';
 
 /* clic en una celda de ID o nombre (data-key) */
 export function cellClick(b) {
   const k = b.dataset.key;
   if (b.dataset.copy) copy(b.dataset.val, 'Copiado: ' + b.dataset.val);
   syncMark(k, toggleMark(k, !!b.dataset.copy));
+}
+
+const ids = s => s.split('.').map(Number);
+
+/* botones de las tarjetas de resultado (views/resultados.view.js).
+   goto(pi, ri, k) e irIsla(pi) dependen de dónde está la tarjeta. Devuelve true si atendió el clic. */
+export function accionResultado(b, { goto, irIsla } = {}) {
+  const d = b.dataset;
+  if (d.key) { cellClick(b); return true; }
+  if (d.goto && goto) { const [pi, ri, k] = ids(d.goto); goto(pi, ri, k); return true; }
+  if (d.goisla && irIsla) { irIsla(+d.goisla); return true; }
+  if (d.sok) {
+    const [pi, ri] = ids(d.sok), ok = toggleOk(pi, ri);
+    toast(ok ? `Ruta ${ri + 1} de ${state.plan[pi].L} marcada como asignada` : 'Ruta desmarcada');
+    return true;
+  }
+  if (d.scr) { const [pi, ri] = ids(d.scr); copy(rutaConCabecera(pi, ri), `Ruta ${ri + 1} de ${state.plan[pi].L} copiada`); return true; }
+  if (d.sqz || d.cqz) {
+    if (typeof qrcode !== 'function') { toast('Cargando el generador de QR, intenta de nuevo'); return true; }
+    const x = d.sqz ? itemFromPlan(...ids(d.sqz)) : itemCatalogo(d.cqz);
+    if (x) openZoom(x); else toast('No hay ID registrado para generar el QR');
+    return true;
+  }
+  if (d.scl) { const o = state.cat[d.scl]; copy(listaTxt(o, Math.max(15, usados(o.L), largoCatalogo(o))), 'Lista copiada'); return true; }
+  return false;
 }
 
 export function init() {

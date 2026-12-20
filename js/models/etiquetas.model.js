@@ -50,3 +50,13 @@ export function itemFromPlan(pi, ri, k, j) {
   x.ctx = { pi, ri, isla: p.L, ruta: ri + 1, madre: r.madre, cont: c.n, ok: r.ok, col: sacaCol(sc), tag: sc.t === 'DC' ? 'DC' : diaNex(sc.n).toUpperCase(), diaProg: DIAS[+state.cfg.dia] || '' };
   return x;
 }
+
+/* etiqueta desde los catálogos (algo que no está en la programación de hoy).
+   ref: 'cont:G:5' | 'nex:10200' | 'dc:515' */
+export function itemCatalogo(ref) {
+  const [t, a, b] = ref.split(':');
+  if (t === 'cont') { const o = state.cat[a]; if (!o) return null; const nm = contName(o, +b); return { kind: 'cont', id: contId(o, +b), fac: o.fac || DEFAULT_FAC, asg: nm, label: nm }; }
+  if (t === 'nex') { const n = +a, rf = state.scat[serieNex(n)]; if (!rf) return null; return { kind: 'nex', id: skId(rf, n), fac: DEFAULT_FAC, asg: String(n), label: nf.format(n), big: nf.format(n), dia: diaNex(n) }; }
+  if (t === 'dc') { const d = state.dcs[a]; if (!d) return null; return { kind: 'dc', id: d.id, fac: DEFAULT_FAC, asg: 'DC' + a, label: 'DC ' + a, big: a }; }
+  return null;
+}

@@ -10,7 +10,7 @@ import { rutaConCabecera, todoTxt } from '../models/export.model.js';
 import { itemFromPlan } from '../models/etiquetas.model.js';
 import { vista, rKey, renderRutas, setFiltro, setDensidad, irCoincidencia } from '../views/programar.view.js';
 import { parseQR, qrTexto } from '../models/lector.model.js';
-import { cellClick } from './shared.controller.js';
+import { cellClick, accionResultado } from './shared.controller.js';
 import { go } from './router.controller.js';
 import { openZoom } from './zoom.controller.js';
 
@@ -24,6 +24,13 @@ function irAIsla(k) {
   el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200);
 }
 
+/* desplaza la pantalla hasta un elemento y lo resalta un momento */
+function enfocar(el) {
+  const y = el.getBoundingClientRect().top + scrollY - ($('#top').offsetHeight + 70);
+  scrollTo({ top: y, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  el.classList.add('goto'); setTimeout(() => el.classList.remove('goto'), 1800);
+}
+
 /* abre la ruta (aunque esté plegada o filtrada) y resalta el contenedor */
 export function irAContenedor(pi, ri, k) {
   const p = state.plan[pi]; if (!p) return;
@@ -31,10 +38,14 @@ export function irAContenedor(pi, ri, k) {
   vista.openR.add(rKey(p.L, ri));
   renderRutas();
   go('programar');
-  const el = $(`#c-${pi}-${ri}-${k}`) || $('#isla-' + pi); if (!el) return;
-  const y = el.getBoundingClientRect().top + scrollY - ($('#top').offsetHeight + 60);
-  scrollTo({ top: y, behavior: reducedMotion() ? 'auto' : 'smooth' });
-  el.classList.add('goto'); setTimeout(() => el.classList.remove('goto'), 1800);
+  const el = $(`#c-${pi}-${ri}-${k}`) || $('#isla-' + pi);
+  if (el) enfocar(el);
+}
+
+/* dentro del filtro: si la fila está a la vista solo se enfoca, sin quitar el filtro */
+function irSinFiltrar(pi, ri, k) {
+  const el = $(`#c-${pi}-${ri}-${k}`);
+  el ? enfocar(el) : irAContenedor(pi, ri, k);
 }
 
 function agregarIsla() {
@@ -110,6 +121,10 @@ function initFiltro() {
   });
   $('#fqP').addEventListener('click', () => irCoincidencia(-1));
   $('#fqS').addEventListener('click', () => irCoincidencia(1));
+  $('#fqInfo').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) accionResultado(b, { goto: irSinFiltrar, irIsla: pi => irSinFiltrar(pi, 0, 0) });
+  });
 }
 
 export function init() {
