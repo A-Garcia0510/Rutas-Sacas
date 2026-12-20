@@ -1,0 +1,103 @@
+/* Controlador de "Programación": edición de islas, rutas y sacas */
+import { $, $$, copy, toast, confirmClick, reducedMotion } from '../core/dom.js';
+import { readRaw, writeRaw } from '../core/storage.js';
+import { state } from '../models/state.js';
+import * as P from '../models/programacion.model.js';
+import { setDia, saveCfg } from '../models/config.model.js';
+import { clearMarks } from '../models/marks.model.js';
+import { guardarHoy } from '../models/historial.model.js';
+import { rutaConCabecera, todoTxt } from '../models/export.model.js';
+import { itemFromPlan } from '../models/etiquetas.model.js';
+import { vista, rKey, renderRutas, setFiltro, setDensidad } from '../views/programar.view.js';
+import { cellClick } from './shared.controller.js';
+import { openZoom } from './zoom.controller.js';
+
+const ids = s => s.split('.').map(Number);
+
+function irAIsla(k) {
+  if (vista.flt !== 'all' || vista.fq) { vista.fq = ''; $('#fq').value = ''; setFiltro('all'); renderRutas(); }
+  const el = $('#isla-' + k); if (!el) return;
+  const y = el.getBoundingClientRect().top + scrollY - ($('#top').offsetHeight + 12);
+  scrollTo({ top: y, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200);
+}
+
+function agregarIsla() {
+  const L = $('#newL').value.trim().toUpperCase();
+  if (!L) { $('#newL').focus(); return; }
+  const k = P.addIsla(L);
+  $('#newL').value = '';
+  setTimeout(() => { const el = $('#isla-' + k); if (el) el.scrollIntoView({ block: 'center' }); });
+}
+
+function onOutClick(e) {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.key) return cellClick(b);
+  if (d.open) { vista.openR.add(d.open); return renderRutas(); }
+  if (d.close) { vista.openR.delete(d.close); return renderRutas(); }
+  if (d.addr) return P.addRuta(+d.addr);
+  if (d.del) {
+    if (!confirmClick(b, '¿Quitar?', 3000, x => x.textContent = '✕')) return;
+    return P.removeIsla(+d.del);
+  }
+  if (d.ok) {
+    const [pi, ri] = ids(d.ok), L = state.plan[pi].L;
+    vista.openR.delete(rKey(L, ri));
+    const ok = P.toggleOk(pi, ri);
+    return toast(ok ? 'Ruta ' + (ri + 1) + ' de ' + L + ' marcada como asignada' : 'Ruta desmarcada');
+  }
+  if (d.cr) { const [pi, ri] = ids(d.cr); return copy(rutaConCabecera(pi, ri), 'Ruta ' + (ri + 1) + ' de ' + state.plan[pi].L + ' copiada'); }
+  if (d.qz) {
+    if (typeof qrcode !== 'function') return toast('Cargando el generador de QR, intenta de nuevo');
+    const [pi, ri, k, j] = ids(d.qz);
+    return openZoom(itemFromPlan(pi, ri, k, j));
+  }
+  if (d.add) return P.addSaca(+d.pi, +d.ri, +d.k, d.add);
+  if (d.rm) return P.removeSaca(+d.rm, +d.ri, +d.k, +d.j);
+  if (d.tp) return P.toggleTipo(+d.tp, +d.ri, +d.k, +d.j);
+  /* botones del encabezado de ruta */
+  const rh = b.closest('.rh'); if (!rh) return;
+  const pi = +rh.dataset.pi, ri = +rh.dataset.ri;
+  if (d.st) return P.stepCont(pi, ri, +d.st);
+  if (d.mv) return P.toggleMadre(pi, ri);
+  if (d.delr) return P.removeRuta(pi, +d.delr);
+}
+
+/* los números se aplican al salir del campo o con Enter */
+function onOutChange(e) {
+  const t = e.target;
+  if (t.matches('select.dcs')) return P.setDc(+t.dataset.dpi, +t.dataset.ri, +t.dataset.k, +t.dataset.j, t.value);
+  if (t.dataset.il != null) return P.renameIsla(+t.dataset.il, t.value);
+  const f = t.dataset.f, rh = t.closest('.rh'); if (!f || !rh) return;
+  const warn = P.setRutaField(+rh.dataset.pi, +rh.dataset.ri, f, t.value);
+  if (warn) toast(warn);
+}
+
+export function init() {
+  $('#isl').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) irAIsla(b.dataset.go); });
+  $('#out').addEventListener('click', onOutClick);
+  $('#out').addEventListener('change', onOutChange);
+  $('#out').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.rh input,.ih input')) e.target.blur(); });
+
+  $('#addI').addEventListener('click', agregarIsla);
+  $('#newL').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); agregarIsla(); } });
+  $('#nuevo').addEventListener('click', () => { P.vaciarSacas(); toast('Sacas vaciadas: las rutas y contenedores se mantienen'); });
+  $('#clrMk').addEventListener('click', () => { clearMarks(); $$('.c.done').forEach(e => e.classList.remove('done')); toast('Marcas limpiadas'); });
+  $('#copyAll').addEventListener('click', () => copy(todoTxt(), 'Programación completa copiada'));
+  $('#save').addEventListener('click', async () => {
+    const btn = $('#save'); btn.disabled = true;
+    const r = await guardarHoy();
+    btn.disabled = false;
+    toast(r.ok ? (r.existed ? 'Programación del día actualizada' : 'Programación del día guardada') : r.error);
+  });
+
+  $$('#flt [data-fl]').forEach(b => b.addEventListener('click', () => { setFiltro(b.dataset.fl); renderRutas(); }));
+  $('#fq').addEventListener('input', () => { vista.fq = $('#fq').value; renderRutas(); });
+
+  const dn = readRaw('dens') || 'c';
+  setDensidad(dn);
+  $$('#dens [data-dn]').forEach(b => b.addEventListener('click', () => { setDensidad(b.dataset.dn); writeRaw('dens', b.dataset.dn); }));
+
+  $('#dia').addEventListener('change', () => { setDia(+$('#dia').value); P.autoSave(); saveCfg(true); });
+}

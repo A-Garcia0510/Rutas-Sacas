@@ -1,0 +1,4 @@
+.filebtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}
+.dbl{display:grid;gap:6px}.dbl .r{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}.dbl .r b{font-family:"Inter Tight",sans-serif}.dbl .r small{color:var(--mute);margin-inline-end:auto}.dbl .r button{min-height:32px;font-size:13px;padding:0 10px}.dbl h3{font-size:14px;color:var(--mute);margin:8px 0 2px}
+.aj{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.aj .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}

@@ -1,0 +1,159 @@
+/* Dibujo de etiquetas en <canvas>. Usa la librería global `qrcode` (qrcode-generator, cargada en index.html).
+   - qView: versión para ver en pantalla (con precinto / colgante decorativo)
+   - qPrint: versión para imprimir/descargar
+   - qFicha / qScanV: vistas ampliadas de una saca desde la programación */
+import { qPayload } from '../models/etiquetas.model.js';
+import { DIAS } from '../config/constants.js';
+
+export function qDraw(x){
+  const W=1200,H=340,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#111';g.beginPath();g.roundRect(8,8,W-16,H-16,10);g.fill();              /* borde negro */
+  g.fillStyle='#f3d56a';g.fillRect(28,28,W-56,H-56);         /* fondo amarillo */
+  /* QR a la derecha */
+  const q=qrcode(0,'M');q.addData(qPayload(x));q.make();
+  const n=q.getModuleCount(),box=H-96,cell=Math.floor(box/n),sz=cell*n,qx=W-56-sz-20,qy=(H-sz)/2;
+  g.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(qx+k*cell,qy+r*cell,cell,cell);
+  /* texto grande a la izquierda */
+  let fs=170;g.fillStyle='#111';g.textBaseline='middle';
+  const maxW=qx-90;do{g.font=`700 ${fs}px "Inter Tight", Arial, sans-serif`;fs-=4}while(g.measureText(x.label).width>maxW&&fs>40);
+  g.fillText(x.label,60,H/2+6);
+  return c;
+}
+/* etiqueta adhesiva de la saca (la que se imprime y se pega en el precinto): el QR manda */
+export function qSticker(x){
+  const W=760,H=470,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.beginPath();g.roundRect(0,0,W,H,26);g.fill();
+  g.strokeStyle='#111';g.lineWidth=6;g.beginPath();g.roundRect(3,3,W-6,H-6,24);g.stroke();
+  const q=qrcode(0,'M');q.addData(qPayload(x));q.make();
+  const n=q.getModuleCount(),cell=Math.floor((H-56)/n),sz=cell*n,qx=28,qy=(H-sz)/2;
+  g.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(qx+k*cell,qy+r*cell,cell,cell);
+  const tx=qx+sz+26,tw=W-tx-24,isDC=x.kind==='dc';
+  g.fillStyle='#ddd';g.fillRect(tx-14,40,2,H-80);
+  g.textBaseline='middle';
+  g.fillStyle=isDC?'#c8341f':'#0e6f68';g.beginPath();g.roundRect(tx,66,isDC?74:100,42,9);g.fill();
+  g.fillStyle='#fff';g.font='700 26px "Inter Tight", Arial, sans-serif';g.fillText(isDC?'DC':'NEX',tx+13,88);
+  g.fillStyle='#111';let fs=76;do{g.font=`700 ${fs}px "Inter Tight", Arial, sans-serif`;fs-=2}while(g.measureText(x.big).width>tw&&fs>30);
+  g.fillText(x.big,tx-2,200);
+  g.font='600 28px Inter, Arial, sans-serif';g.fillStyle='#333';
+  let is='ID '+x.id,f2=28;while(g.measureText(is).width>tw&&f2>16){f2-=2;g.font=`600 ${f2}px Inter, Arial, sans-serif`}
+  g.fillText(is,tx,280);
+  g.font='500 24px Inter, Arial, sans-serif';g.fillStyle='#666';g.fillText(x.fac,tx,340);if(x.dia)g.fillText(x.dia,tx,376);
+  return c;
+}
+/* adhesivo vertical para las DC */
+export function qStickerV(x){
+  const W=520,H=760,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.beginPath();g.roundRect(0,0,W,H,26);g.fill();
+  g.strokeStyle='#111';g.lineWidth=6;g.beginPath();g.roundRect(3,3,W-6,H-6,24);g.stroke();
+  const q=qrcode(0,'M');q.addData(qPayload(x));q.make();
+  const n=q.getModuleCount(),cell=Math.floor((W-90)/n),sz=cell*n,qx=(W-sz)/2,qy=40;
+  g.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(qx+k*cell,qy+r*cell,cell,cell);
+  g.textAlign='center';g.textBaseline='middle';
+  const by=qy+sz+30;g.fillStyle='#c8341f';g.beginPath();g.roundRect(W/2-52,by,104,50,10);g.fill();
+  g.fillStyle='#fff';g.font='700 32px "Inter Tight", Arial, sans-serif';g.fillText('DC',W/2,by+26);
+  g.fillStyle='#111';let fs=120;do{g.font=`700 ${fs}px "Inter Tight", Arial, sans-serif`;fs-=4}while(g.measureText(x.big).width>W-60&&fs>40);
+  g.fillText(x.big,W/2,by+120);
+  g.font='600 32px Inter, Arial, sans-serif';g.fillStyle='#333';g.fillText('ID '+x.id,W/2,by+192);
+  g.font='500 26px Inter, Arial, sans-serif';g.fillStyle='#666';g.fillText(x.fac,W/2,by+236);
+  return c;
+}
+/* etiqueta colgante de plástico amarillo (DC) con el adhesivo encima; solo para ver */
+export function qTag(x){
+  const W=760,H=1140,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const L=90,R=W-90,T=60,B=H-40,ch=150,hx=W/2,hy=T+95;
+  /* cuerpo con esquinas cortadas */
+  const shape=()=>{g.beginPath();g.moveTo(L,T+ch);g.lineTo(L+ch,T);g.lineTo(R-ch,T);g.lineTo(R,T+ch);g.lineTo(R,B-24);g.quadraticCurveTo(R,B,R-24,B);g.lineTo(L+24,B);g.quadraticCurveTo(L,B,L,B-24);g.closePath()};
+  const gr=g.createLinearGradient(L,0,R,0);gr.addColorStop(0,'#e8c800');gr.addColorStop(.18,'#ffe94d');gr.addColorStop(.55,'#f5d90a');gr.addColorStop(1,'#d9bd00');
+  g.save();g.shadowColor='rgba(40,30,0,.35)';g.shadowBlur=34;g.shadowOffsetY=18;g.fillStyle=gr;shape();g.fill();g.restore();
+  g.strokeStyle='#c9ad00';g.lineWidth=4;shape();g.stroke();
+  /* brillo plástico */
+  g.save();shape();g.clip();g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(L,T+ch);g.lineTo(L+ch,T);g.lineTo(L+ch+70,T);g.lineTo(L+70,B);g.lineTo(L,B);g.closePath();g.fill();g.restore();
+  /* ojal reforzado */
+  g.fillStyle='#e8c800';g.beginPath();g.arc(hx,hy,48,0,7);g.fill();g.strokeStyle='#c9ad00';g.lineWidth=4;g.stroke();
+  g.save();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(hx,hy,26,0,7);g.fill();g.restore();
+  g.strokeStyle='rgba(110,90,0,.5)';g.lineWidth=3;g.beginPath();g.arc(hx,hy,26,0,7);g.stroke();
+  /* adhesivo */
+  const st=qStickerV(x),sw=480,sh=sw*st.height/st.width,sx=(W-sw)/2,sy=hy+90;
+  g.save();g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=14;g.shadowOffsetY=5;g.fillStyle='#fff';g.beginPath();g.roundRect(sx,sy,sw,sh,22);g.fill();g.restore();
+  g.drawImage(st,sx,sy,sw,sh);
+  return c;
+}
+/* precinto plano (NEX): cuerpo grande con la etiqueta, cierre cuadrado y tira con ranuras; fondo transparente */
+export function basePrecinto(card){
+  const m=Math.round(card.height*.09),bh=card.height+m*2,k=bh/516,lw=Math.max(6,Math.round(16*k)),pad=lw,t=k*.72;
+  const bw=card.width+m*2,x0=pad,cy=pad+bh/2,X=pad+bw,W=Math.ceil(X+902*t+pad),H=Math.ceil(bh+pad*2),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const hB=bh/2,hM=165*t,hS=66*t,r=Math.min(110*k,hB*.45),rs=12*t,P=(dx,dy)=>[X+dx*t,cy+dy*t];
+  g.beginPath();
+  g.moveTo(x0+r,cy-hB);g.lineTo(X,cy-hB);
+  g.bezierCurveTo(X+75*t,cy-hB,X+85*t,cy-hM,X+165*t,cy-hM);
+  g.lineTo(...P(370,-165));g.bezierCurveTo(...P(415,-165),...P(455,-hS/t),...P(555,-hS/t));
+  g.lineTo(...P(902-rs/t,-hS/t));g.quadraticCurveTo(...P(902,-hS/t),...P(902,-hS/t+rs/t));
+  g.lineTo(...P(902,hS/t-rs/t));g.quadraticCurveTo(...P(902,hS/t),...P(902-rs/t,hS/t));
+  g.lineTo(...P(555,hS/t));g.bezierCurveTo(...P(455,hS/t),...P(415,165),...P(370,165));
+  g.lineTo(X+165*t,cy+hM);g.bezierCurveTo(X+85*t,cy+hM,X+75*t,cy+hB,X,cy+hB);
+  g.lineTo(x0+r,cy+hB);g.quadraticCurveTo(x0,cy+hB,x0,cy+hB-r);g.lineTo(x0,cy-hB+r);g.quadraticCurveTo(x0,cy-hB,x0+r,cy-hB);g.closePath();
+  g.fillStyle='#fcd304';g.fill();g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='#111';g.stroke();
+  /* cierre: marco fino y ventana gruesa */
+  g.lineWidth=Math.max(2,4*t);g.beginPath();g.roundRect(X+111*t,cy-128*t,280*t,256*t,26*t);g.stroke();
+  g.lineWidth=Math.max(5,14*t);g.beginPath();g.roundRect(X+196*t,cy-74*t,110*t,148*t,6*t);g.stroke();
+  /* ranuras de la tira */
+  [585,712,838].forEach(d=>{g.fillStyle='#a88a00';g.beginPath();g.roundRect(X+(d-11)*t,cy-35*t,22*t,70*t,10*t);g.fill();g.fillStyle='#d9b400';g.beginPath();g.roundRect(X+(d-7)*t,cy-31*t,14*t,48*t,7*t);g.fill()});
+  /* etiqueta encima del cuerpo */
+  g.drawImage(card,x0+m,cy-card.height/2);
+  return c;
+}
+/* QR personalizado: tarjeta blanca con el QR y su título */
+export function qCustom(x){
+  if(qrcode.stringToBytesFuncs)qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+  const W=680,H=860,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.beginPath();g.roundRect(0,0,W,H,26);g.fill();g.strokeStyle='#141413';g.lineWidth=6;g.beginPath();g.roundRect(3,3,W-6,H-6,24);g.stroke();
+  qrOn(g,x.text,60,50,560);
+  g.textAlign='center';g.fillStyle='#111';
+  const ttl=x.title||'';let y=680;
+  if(ttl){let f=48;g.font=`800 ${f}px Inter, Arial, sans-serif`;while(g.measureText(ttl).width>W-60&&f>22){f-=2;g.font=`800 ${f}px Inter, Arial, sans-serif`}g.fillText(ttl,W/2,y);y+=48}
+  g.fillStyle='#666';g.font='500 24px Inter, Arial, sans-serif';
+  const one=x.text.replace(/\s+/g,' ');let line=one;while(g.measureText(line).width>W-70&&line.length>3)line=line.slice(0,-2);if(line!==one)line=line.slice(0,-1)+'…';
+  g.fillText(line,W/2,ttl?y+6:y);
+  return c;
+}
+export const qView=x=>x.kind==='custom'?qCustom(x):x.kind==='cont'?qDraw(x):x.kind==='dc'?qTag(x):basePrecinto(qSticker(x));
+export const qPrint=x=>x.kind==='custom'?qCustom(x):x.kind==='cont'?qDraw(x):x.kind==='dc'?qStickerV(x):qSticker(x);
+export function qrOn(g,txt,x0,y0,size){const q=qrcode(0,'M');q.addData(txt);q.make();const n=q.getModuleCount(),c=Math.floor(size/n),o=(size-c*n)/2;g.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(x0+o+k*c,y0+o+r*c,c,c)}
+/* ficha completa estilo credencial (horizontal para NEX, vertical para DC) */
+export function qFicha(x){
+  const t=x.ctx,v=x.kind==='dc',W=v?560:900,H=v?780:540,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=(w,sz)=>g.font=`${w} ${sz}px Inter, Arial, sans-serif`;
+  const tipo=v?'DC':'NEX',dia=(t.diaProg||t.tag||'').toUpperCase();
+  g.fillStyle='#fff';g.beginPath();g.roundRect(0,0,W,H,28);g.fill();
+  const hh=v?200:170;
+  g.save();g.beginPath();g.roundRect(0,0,W,H,28);g.clip();
+  const gr=g.createLinearGradient(0,0,W,hh);gr.addColorStop(0,t.col);gr.addColorStop(1,'#141413');g.fillStyle=gr;g.fillRect(0,0,W,hh);
+  g.globalAlpha=.12;g.fillStyle='#fff';F(900,v?180:200);g.fillText(tipo,v?W-250:W-340,hh+10);g.globalAlpha=1;g.restore();
+  g.fillStyle='#fff';F(700,20);g.fillText(tipo+(v?'':' · '+(DIAS[+x.asg/10000|0]||'').toUpperCase()),32,46);
+  let fs=v?60:64;F(800,fs);while(g.measureText(x.big).width>(v?W-60:W-460)&&fs>30){fs-=2;F(800,fs)}g.fillText(x.big,30,v?120:122);
+  const qs=v?320:330,qx=v?(W-qs)/2:W-qs-50,qy=v?hh-60:70;
+  g.save();g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=18;g.shadowOffsetY=6;g.fillStyle='#fff';g.beginPath();g.roundRect(qx-15,qy-15,qs+30,qs+30,22);g.fill();g.restore();
+  qrOn(g,qPayload(x),qx,qy,qs);
+  const ix=32,iy=v?qy+qs+66:hh+60,row=(i,l,val)=>{const y=iy+i*(v?46:58);g.fillStyle='#999';F(700,v?16:17);g.fillText(l,ix,y);g.fillStyle='#111';F(800,v?24:28);g.fillText(String(val),ix+(v?160:170),y)};
+  row(0,'ID',x.id);row(1,'ISLA · RUTA',t.isla+' · '+t.ruta);row(2,'CONTENEDOR',t.cont);row(3,'MADRE',t.madre);
+  const ok=t.ok,txt=ok?'✓ RUTA ASIGNADA':'● PENDIENTE';F(800,20);const pw=g.measureText(txt).width+36,py=v?H-62:H-74;
+  g.fillStyle=ok?'#1d7a3d':'#e0a800';g.beginPath();g.roundRect(ix,py,pw,44,22);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(txt,ix+18,py+22);
+  return c;
+}
+/* base decorativa: etiqueta colgante amarilla (DC) */
+export function baseColgante(card){
+  const W=card.width+120,H=card.height+300,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),L=20,R=W-20,T=20,B=H-20,ch=150,hx=W/2,hy=T+110;
+  const shape=()=>{g.beginPath();g.moveTo(L,T+ch);g.lineTo(L+ch,T);g.lineTo(R-ch,T);g.lineTo(R,T+ch);g.lineTo(R,B-30);g.quadraticCurveTo(R,B,R-30,B);g.lineTo(L+30,B);g.quadraticCurveTo(L,B,L,B-30);g.closePath()};
+  const gr=g.createLinearGradient(L,0,R,0);gr.addColorStop(0,'#e8c800');gr.addColorStop(.18,'#ffe94d');gr.addColorStop(.55,'#f5d90a');gr.addColorStop(1,'#d9bd00');
+  g.save();g.shadowColor='rgba(40,30,0,.3)';g.shadowBlur=30;g.shadowOffsetY=14;g.fillStyle=gr;shape();g.fill();g.restore();g.strokeStyle='#c9ad00';g.lineWidth=4;shape();g.stroke();
+  g.fillStyle='#e8c800';g.beginPath();g.arc(hx,hy,52,0,7);g.fill();g.strokeStyle='#c9ad00';g.stroke();
+  g.save();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(hx,hy,28,0,7);g.fill();g.restore();
+  g.save();g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=10;g.shadowOffsetY=3;g.drawImage(card,60,hy+90);g.restore();return c;
+}
+/* modo escaneo: minimalista, solo el QR y el número */
+export function qScanV(x){
+  const W=760,H=860,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.beginPath();g.roundRect(0,0,W,H,24);g.fill();
+  qrOn(g,qPayload(x),60,60,640);
+  g.fillStyle='#111';g.textAlign='center';g.font='700 52px Inter, Arial, sans-serif';g.fillText((x.kind==='dc'?'DC ':'')+(x.big||x.label),W/2,790);
+  return c;
+}

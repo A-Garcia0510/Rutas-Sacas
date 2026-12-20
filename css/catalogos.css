@@ -1,0 +1,10 @@
+.dcl{display:flex;flex-wrap:wrap;gap:8px}.dci{display:inline-flex;align-items:center;gap:6px;background:light-dark(#fdeae6,#3a1a15);border:1px solid var(--red);border-radius:8px;padding:4px 4px 4px 10px;font-size:14px}.dci b{color:var(--red)}.dci button{min-height:30px;width:30px;padding:0;border:0;background:none;color:var(--mute)}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ce{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px}
+.ce .h{display:flex;align-items:center;gap:10px}.ce .h .L{width:40px;height:40px;border-radius:8px;background:var(--pur);color:#fff;display:grid;place-items:center;font:700 20px "Inter Tight",sans-serif}
+.ce .h div{margin-inline-end:auto}.ce small{color:var(--mute)}
+.ce .bt{display:flex;gap:6px;flex-wrap:wrap}.ce .bt button{min-height:36px;font-size:13px;padding:0 10px}
+.ce table{font-size:14px}
+.ce.miss{border-style:dashed}.ce.miss .L{background:var(--panel);color:var(--mute)}
+.addf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:16px}
+@media(max-width:600px){.addf{grid-template-columns:minmax(0,1fr)}}

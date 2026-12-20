@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asignación de Rutas y Sacas</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23f5c400%22/%3E%3Cg%20fill%3D%22%23141413%22%3E%3Cpath%20d%3D%22M12%2012h16v16H12zm4%204v8h8v-8z%22/%3E%3Cpath%20d%3D%22M36%2012h16v16H36zm4%204v8h8v-8z%22/%3E%3Cpath%20d%3D%22M12%2036h16v16H12zm4%204v8h8v-8z%22/%3E%3Crect%20x%3D%2219%22%20y%3D%2219%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2236%22%20y%3D%2236%22%20width%3D%226%22%20height%3D%226%22/%3E%3Crect%20x%3D%2246%22%20y%3D%2236%22%20width%3D%226%22%20height%3D%226%22/%3E%3Crect%20x%3D%2236%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22/%3E%3Crect%20x%3D%2246%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22/%3E%3Crect%20x%3D%2241%22%20y%3D%2241%22%20width%3D%226%22%20height%3D%226%22/%3E%3C/g%3E%3C/svg%3E">
+<meta name="claude:search" content="Asignación de rutas y sacas. Incluye una planilla resumida por isla, ruta y contenedor. Programación diaria de islas de sacas: se ingresa cada isla con su cantidad de contenedores, sacas y DC, y la herramienta asigna IDs correlativos (por ejemplo de 7 en 7) a cada contenedor y saca, continuando desde la última programación. Cada valor, isla o tabla completa se copia con un clic para pegarlo en otro sistema. Estilo sala de control en gris acero con acentos morado y rojo, similar a una planilla de despacho o etiquetado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/header.css">
+<link rel="stylesheet" href="css/programar.css">
+<link rel="stylesheet" href="css/rutas.css">
+<link rel="stylesheet" href="css/catalogos.css">
+<link rel="stylesheet" href="css/planilla.css">
+<link rel="stylesheet" href="css/historial.css">
+<link rel="stylesheet" href="css/qr.css">
+<link rel="stylesheet" href="css/zoom.css">
+<link rel="stylesheet" href="css/ajustes.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+<header id="top">
+  <div class="bar">
+    <div class="logo"><i>QR</i>Rutas y Sacas · <span id="hCic">AM1</span></div>
+    <span class="sync" id="sync"><i></i><span>Conectando…</span></span>
+    <nav id="nav">
+      <div class="grp"><small>Día</small><a href="#programar">Programación</a><a href="#planilla">Planilla</a></div>
+      <div class="grp"><small>Catálogos</small><a href="#islas">Islas</a><a href="#sacas">Sacas</a></div>
+      <div class="grp"><small>Herramientas</small><a href="#qr">Generador QR</a><a href="#ajustes">Ajustes</a></div>
+    </nav>
+  </div>
+  <div class="sbar" id="sbar">
+    <input id="scIn" autocomplete="off" placeholder="Escanear contenedor o saca…  (tecla /)" aria-label="Escanear contenedor o saca">
+    <button class="pri" id="scGo">Buscar</button>
+    <span class="last" id="scLast"></span>
+    <div class="spanel" id="scPanel" hidden><button class="x" id="scX" aria-label="Cerrar resultado">✕</button><div id="scOut" class="sout"></div></div>
+  </div>
+</header>
+
+<main>
+
+<section data-v="programar">
+  <div class="pbar">
+    <div class="dayb"><select id="dia" class="sel" aria-label="Día de la programación">
+      <option value="1">Lunes · NEX 10.000</option><option value="2">Martes · NEX 20.000</option><option value="3">Miércoles · NEX 30.000</option><option value="4">Jueves · NEX 40.000</option><option value="5">Viernes · NEX 50.000</option><option value="6">Sábado · NEX 60.000</option></select>
+      <span class="st" id="svSt"></span></div>
+    <div class="pgi"><small><span>Rutas asignadas</span><b id="tOk">0/0</b></small><div class="pbr"><i id="bOk"></i></div></div>
+    <div class="pgi"><small><span>NEX</span><b id="tS">0</b></small><div class="pbr"><i id="bS" style="background:var(--pur)"></i></div></div>
+    <div class="pgi"><small><span>DC</span><b id="tD">0</b></small><div class="pbr"><i id="bD" style="background:var(--red)"></i></div></div>
+    <span hidden id="tC"></span><span hidden id="tR"></span>
+  </div>
+  <div class="lay">
+    <aside class="box hub">
+      <h2>Islas del día</h2>
+      <div id="isl"></div>
+      <div class="addi"><input id="newL" maxlength="3" placeholder="Letra" aria-label="Letra de la nueva isla"><button id="addI">+ Agregar isla</button></div>
+      <div class="next" id="warn" style="color:var(--red);font-weight:600"></div><p class="next" id="nx" hidden></p>
+      <div class="acts mini"><button class="pri" id="copyAll">Copiar todo</button><button id="clrMk">Limpiar marcas</button><button id="nuevo">Vaciar sacas</button><button id="save" hidden></button></div>
+      <details class="next"><summary>Cómo se usa</summary>Agrega islas aquí y configura cada ruta en su encabezado (contenedores, desde n.º, totales de NEX y DC). En cada contenedor agrega sacas con + NEX / + DC (máx. 3). Clic en un ID lo copia; clic en un contenedor o n.º de saca lo marca en verde. Las rutas asignadas se pliegan solas. Escanea con la tecla /. Todo se guarda solo.</details>
+    </aside>
+    <div>
+      <div class="tools">
+        <div class="seg2" id="flt" role="group" aria-label="Filtrar rutas"><button data-fl="all" aria-pressed="true">Todo</button><button data-fl="pend" aria-pressed="false">Pendiente</button><button data-fl="ok" aria-pressed="false">Asignado</button></div>
+        <input id="fq" type="search" placeholder="Buscar contenedor o n.º de saca" aria-label="Buscar">
+        <div class="seg2" id="dens" role="group" aria-label="Densidad"><button data-dn="c" aria-pressed="true">Cómodo</button><button data-dn="k" aria-pressed="false">Compacto</button></div>
+      </div>
+      <div id="out"></div>
+    </div>
+  </div>
+</section>
+
+
+<section data-v="planilla" id="plSec">
+  <div class="top"><div><h1>Planilla del día</h1><p id="plSub">Rutas, contenedores y sacas de la programación actual.</p></div><div class="acts" style="margin:0"><button class="pri" id="plImg">Descargar imagen</button><button id="plCopy">Copiar planilla</button></div></div>
+  <div class="plt" id="plTot"></div>
+  <div id="plB"></div>
+</section>
+
+<section data-v="islas">
+  <div class="top"><div><h1>Catálogo de islas</h1><p>Los IDs de contenedor son fijos: basta con una etiqueta por isla. Escanéala en Programación o escríbela aquí.</p></div></div>
+  <div class="box addf scan" style="grid-template-columns:minmax(0,1fr) auto">
+    <label>Escanear etiqueta de contenedor<input id="caScan" autocomplete="off" placeholder="Escanea el QR y la isla se guarda sola"></label>
+    <button class="pri" id="caScanGo">Leer</button>
+  </div>
+  <p class="next" id="caMsg" style="margin:-6px 0 14px"></p>
+  <div class="box addf">
+    <label>Contenedor<input id="caN" placeholder="Ej.: G5_AM1"></label>
+    <label>ID del contenedor<input id="caI" type="number" placeholder="Ej.: 10078485"></label>
+    <button class="pri" id="caGo">Guardar isla</button>
+  </div>
+  <div class="cat" id="cat"></div>
+</section>
+
+
+<section data-v="sacas">
+  <div class="top"><div><h1>Catálogo de sacas</h1><p>Registra una saca por serie (su n.º y su ID) y la plataforma calcula el ID de todas las demás de esa serie. Las NEX cambian por día; los DC tienen su propia serie.</p></div></div>
+  <div class="box addf scan" style="grid-template-columns:minmax(0,1fr) auto">
+    <label>Escanear etiqueta de saca (NEX o DC)<input id="skScan" autocomplete="off" placeholder="Escanea el QR y la saca se guarda sola"></label>
+    <button class="pri" id="skScanGo">Leer</button>
+  </div>
+  <div class="box addf" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto">
+    <label>Tipo<select id="skT" style="min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:inherit"><option value="NEX">NEX</option><option value="DC">DC</option></select></label>
+    <label>N.º de saca<input id="skN" type="number" placeholder="Ej.: 10000 o 515"></label>
+    <label>ID de la saca<input id="skI" type="number" placeholder="ID que trae el QR"></label>
+    <button class="pri" id="skGo">Guardar saca</button>
+  </div>
+  <p class="next" id="skMsg"></p>
+  <div class="cat" id="skCat"></div>
+</section>
+
+
+<section data-v="qr">
+  <div class="top"><div><h1>Generador de QR</h1><p>Elige qué etiqueta quieres, ajusta los datos y descarga. Los IDs salen de los catálogos.</p></div></div>
+  <div class="qg">
+    <aside class="qside">
+      <div class="qtypes" role="group" aria-label="Tipo de etiqueta">
+        <button data-qt="cont" aria-pressed="true"><i class="ic1"></i><b>Contenedor</b><small>Etiqueta amarilla de la isla</small></button>
+        <button data-qt="nex" aria-pressed="false"><i class="ic2"></i><b>Saca NEX</b><small>Ficha sobre precinto</small></button>
+        <button data-qt="dc" aria-pressed="false"><i class="ic3"></i><b>Saca DC</b><small>Etiqueta colgante</small></button>
+        <button data-qt="cus" aria-pressed="false"><i class="ic4"></i><b>Custom</b><small>Cualquier texto</small></button>
+      </div>
+      <div class="box qf">
+      <h2 class="qft" id="qTitle">Contenedor</h2>
+      <div id="qCont" class="qf">
+        <label>Isla<select id="qIsla"></select></label>
+        <div class="two"><label>Desde n.º<input id="qDe" type="number" min="1" value="1"></label><label>Hasta n.º<input id="qHa" type="number" min="1" value="15"></label></div>
+      </div>
+      <div id="qNex" class="qf" hidden>
+        <div class="two"><label>Desde n.º<input id="qNDe" type="number" min="10000" max="69999" value="10000"></label><label>Cantidad<input id="qNCa" type="number" min="1" max="200" value="10"></label></div>
+        <label>Salto entre sacas<input id="qNSt" type="number" min="1" value="100"></label>
+      </div>
+      <div id="qCus" class="qf" hidden>
+        <label>Título (opcional)<input id="qCT" maxlength="40" placeholder="Ej.: Bodega 3"></label>
+        <label>Texto del QR<textarea id="qCX" rows="5" placeholder="Escribe, pega o escanea aquí" style="border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px;font:16px/1.4 Inter,sans-serif;resize:vertical"></textarea></label>
+        <label style="flex-direction:row;display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:500"><input type="checkbox" id="qCL" style="width:20px;min-height:20px"> Un QR por cada línea</label>
+        <div class="acts" style="margin:0"><label class="filebtn">Cargar .txt<input type="file" id="qCF" accept=".txt,text/plain" hidden></label><button id="qCC">Limpiar</button></div>
+      </div>
+      <div id="qDc" class="qf" hidden>
+        <label>DC registrados<select id="qDcs" multiple size="6" style="min-height:140px"></select></label>
+        <small class="next" style="margin:0">Ctrl/Cmd + clic para elegir varios. Sin selección se generan todos.</small>
+      </div>
+      <label id="qFacL">Servicentro (facility_id)<input id="qFac" value="STM1"></label>
+      <p class="qinfo" id="qInfo"></p>
+      </div>
+    </aside>
+    <div class="qmain">
+      <div class="qbar"><div><b id="qCount">0</b><span>etiquetas</span></div><button id="qCopy">Copiar textos</button><button class="pri" id="qSheet">Descargar todas</button></div>
+      <div class="ql" id="qList"></div>
+    </div>
+  </div>
+</section>
+
+<div class="zm" id="zm" hidden role="dialog" aria-modal="true" aria-label="Vista ampliada"><button class="zx" id="zmX" aria-label="Cerrar">✕</button><div id="zmTools" class="zmt" hidden role="group" aria-label="Vista"><button data-zmm="scan" aria-pressed="true">Modo escaneo</button><button data-zmm="ficha" aria-pressed="false">Ficha completa</button><button id="zmOk" class="zok"></button></div><img id="zmI" alt=""><p id="zmT"></p></div>
+
+<section data-v="historial" hidden>
+  <div class="top"><div><h1>Historial</h1><p>Una programación por día y ciclo. Ábrela para revisarla o corregirla, o úsala como base para armar el día de hoy más rápido.</p></div></div>
+  <div class="srow" style="margin-bottom:14px"><input id="hq" type="search" placeholder="Buscar contenedor, n.º de saca o ID" aria-label="Buscar en historial"></div>
+  <div class="hl" id="hl"></div>
+</section>
+
+
+<section data-v="ajustes">
+  <div class="top"><div><h1>Ajustes de numeración</h1><p>Reglas de numeración. Normalmente no necesitas tocarlas: los IDs reales salen de los catálogos de Islas y Sacas.</p></div></div>
+  <div class="aj">
+    <div class="box"><h2>Contenedores</h2><p class="next" style="margin:0 0 10px">Los IDs salen del catálogo de islas.</p><div class="f">
+      <label>Ciclo<input id="cic" value="AM1"></label>
+      <label>Salto entre contenedores<input id="cStep" type="number" value="7"></label>
+    </div></div>
+    <div class="box"><h2>Sacas NEX</h2><p class="next" style="margin:0 0 10px">El n.º parte cada día en la base del día (lunes 10.000 … sábado 60.000).</p><div class="f">
+      <label>Base NEX del día<input id="sNum" type="number" value="10000" readonly tabindex="-1" style="background:var(--panel)"></label>
+      <label>Salto n.º NEX<input id="sNStep" type="number" value="100"></label>
+      <label>ID estimado (sin serie)<input id="sId" type="number" value="100"></label>
+      <label>ID por cada n.º (+1)<input id="sStep" type="number" value="7"></label>
+    </div></div>
+    <div class="box"><h2>DC sin registrar</h2><p class="next" style="margin:0 0 10px">Solo se usa como número estimado (con «?») si se acaban los DC registrados.</p><div class="f">
+      <label>Próximo n.º DC<input id="dNum" type="number" value="515"></label>
+      <label>Salto n.º DC<input id="dNStep" type="number" value="1"></label>
+      <label>Próximo ID DC<input id="dId" type="number" value="1"></label>
+      <label>Salto ID DC<input id="dStep" type="number" value="7"></label>
+    </div></div>
+  </div>
+  <div class="acts" style="max-width:360px"><button id="reset">Volver a valores iniciales</button></div>
+
+  <div class="top" style="margin-top:36px"><div><h1 style="font-size:30px">Respaldo y datos guardados</h1><p>Descarga una copia de todo (catálogos, programación del día e historial) para tenerla a salvo o llevarla a otro navegador, restáurala si algo se borra y limpia lo que sea de prueba.</p></div></div>
+  <div class="aj">
+    <div class="box"><h2>Respaldo</h2>
+      <p class="next" id="bkInfo" style="margin:0 0 12px"></p>
+      <div class="acts" style="margin:0"><button class="pri" id="bkDl">Descargar respaldo</button><label class="filebtn">Restaurar respaldo<input type="file" id="bkUp" accept=".json,application/json" hidden></label></div>
+      <div id="bkMsg" class="sout"></div>
+    </div>
+    <div class="box"><h2>Datos guardados</h2>
+      <p class="next" style="margin:0 0 10px">Quita lo que sea de prueba. Antes de borrar, descarga un respaldo.</p>
+      <div id="dbList" class="dbl"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+</body>
+</html>

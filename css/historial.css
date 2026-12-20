@@ -1,0 +1,9 @@
+.hl{display:grid;gap:12px}
+.hc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px}
+.hd2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.hd2 b{display:block;font:700 20px "Inter Tight",sans-serif}.hd2 small{color:var(--mute)}
+.chs{display:flex;gap:6px;flex-wrap:wrap}.chs span{width:34px;height:34px;border-radius:8px;background:var(--pur);color:#fff;display:grid;place-items:center;font:700 16px "Inter Tight",sans-serif}
+.nums{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute)}.nums b{color:var(--ink);font:700 18px "Inter Tight",sans-serif}
+.hc .bt{display:flex;gap:8px;flex-wrap:wrap}.hc .bt button{min-height:38px;font-size:14px}.fx{margin:0;font-size:14px;background:var(--panel);padding:6px 10px;border-radius:8px}
+.he{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+.he b{font-family:"Inter Tight",sans-serif;font-size:18px}
+.he small{color:var(--mute)}
