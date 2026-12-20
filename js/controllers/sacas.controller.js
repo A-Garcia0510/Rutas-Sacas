@@ -4,7 +4,8 @@ import { parseQR, skParse, registerQR } from '../models/lector.model.js';
 import { deleteDc, deleteSerie, esNex } from '../models/sacas.model.js';
 import { regHtml } from '../views/lector.view.js';
 import * as sacasView from '../views/sacas.view.js';
-import { cellClick } from './shared.controller.js';
+import { accionResultado } from './shared.controller.js';
+import { abrirGenerador } from './qr.controller.js';
 
 function escanear() {
   const raw = $('#skScan').value.trim(); if (!raw) return;
@@ -38,7 +39,8 @@ export function init() {
   $('#skGo').addEventListener('click', guardarManual);
   $('#skCat').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.key) return cellClick(b);
+    if (accionResultado(b)) return;
+    if (b.dataset.genqr) return abrirGenerador(b.dataset.genqr);
     if (b.dataset.dcdel) return deleteDc(b.dataset.dcdel);
     if (b.dataset.skdel) deleteSerie(b.dataset.skdel);
   });

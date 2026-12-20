@@ -7,7 +7,10 @@ import { DEFAULT_FAC } from '../config/constants.js';
 import * as qrView from '../views/qr.view.js';
 import { qPrint } from '../views/qr-canvas.js';
 import { openZoom } from './zoom.controller.js';
-import { current } from './router.controller.js';
+import { current, go } from './router.controller.js';
+import { state } from '../models/state.js';
+import { largoCatalogo } from '../models/islas.model.js';
+import { num } from '../models/config.model.js';
 
 let qt = 'cont', items = [];
 
@@ -50,6 +53,20 @@ function descargarTodas() {
   items.forEach((x, i) => g.drawImage(qPrint(x), gap + (i % cols) * (w + gap), gap + Math.floor(i / cols) * (h + gap)));
   const t = qt === 'cont' ? 'Contenedores ' + $('#qIsla').value : qt === 'nex' ? 'Sacas NEX' : qt === 'cus' ? 'Custom' : 'Sacas DC';
   guardar(`Etiquetas QR ${t}.png`, c);
+}
+
+/* abre el generador ya configurado desde un catálogo. ref: 'cont:G' | 'nex:10000' | 'dc' */
+export function abrirGenerador(ref) {
+  const [t, a] = ref.split(':');
+  qt = t; qrView.setTipo(t);
+  qrView.fillSelects();
+  if (t === 'cont' && state.cat[a]) {
+    $('#qIsla').value = a; $('#qFac').dataset.touched = ''; qrView.fillSelects();
+    $('#qDe').value = 1; $('#qHa').value = Math.max(15, largoCatalogo(state.cat[a]));
+  }
+  if (t === 'nex') { $('#qNDe').value = a; $('#qNCa').value = 10; $('#qNSt').value = num('sNStep', 100); }
+  if (t === 'dc') [...$('#qDcs').options].forEach(o => { o.selected = false; });
+  if (current() === 'qr') generar(); else go('qr');
 }
 
 /* refresca selects y, si la pestaña está abierta, las etiquetas */

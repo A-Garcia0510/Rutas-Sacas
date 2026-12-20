@@ -6,7 +6,8 @@ import { deleteIsla, listaTxt, usados } from '../models/islas.model.js';
 import { NM } from '../config/constants.js';
 import { regHtml } from '../views/lector.view.js';
 import * as islasView from '../views/islas.view.js';
-import { cellClick } from './shared.controller.js';
+import { accionResultado } from './shared.controller.js';
+import { abrirGenerador } from './qr.controller.js';
 
 function escanear() {
   const raw = $('#caScan').value.trim(); if (!raw) return;
@@ -32,7 +33,8 @@ export function init() {
   $('#caGo').addEventListener('click', guardarManual);
   $('#cat').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.key) return cellClick(b);
+    if (accionResultado(b)) return;
+    if (b.dataset.genqr) return abrirGenerador(b.dataset.genqr);
     if (b.dataset.cl) {
       const o = state.cat[b.dataset.cl], n = Math.max(15, usados(o.L), Math.round((o.refId - o.base) / o.step) + 1);
       copy(listaTxt(o, n), 'Lista copiada');

@@ -28,6 +28,7 @@ const ids = s => s.split('.').map(Number);
 export function accionResultado(b, { goto, irIsla } = {}) {
   const d = b.dataset;
   if (d.key) { cellClick(b); return true; }
+  if (d.cp) { copy(d.cp, 'Copiado: ' + d.cp); return true; }
   if (d.goto && goto) { const [pi, ri, k] = ids(d.goto); goto(pi, ri, k); return true; }
   if (d.goisla && irIsla) { irIsla(+d.goisla); return true; }
   if (d.sok) {

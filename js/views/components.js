@@ -17,13 +17,23 @@ const QRI = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
 export const qrBtn = (key, ok, what) =>
   `<button class="qz" data-qz="${key}"${ok ? '' : ' disabled'} title="${ok ? 'Ver QR de ' + esc(what) : 'Sin ID registrado: no hay QR'}" aria-label="Ver QR de ${esc(what)}">${QRI}</button>`;
 
+/* ID que solo se copia (catálogos): no deja marcas en la programación */
+export const copyBtn = v => `<button class="c" data-cp="${esc(v)}" title="Copiar ID">${esc(v)}</button>`;
+
+/* botón de QR de algo del catálogo. ref: 'cont:G:5' | 'nex:10200' | 'dc:515' */
+export const catQrBtn = (ref, what, ok = true) =>
+  `<button class="qz" data-cqz="${esc(ref)}"${ok ? '' : ' disabled'} title="${ok ? 'Ver QR de ' + esc(what) : 'ID no válido: no hay QR'}" aria-label="Ver QR de ${esc(what)}">${QRI}</button>`;
+
+/* tabla del catálogo: nombre (texto), ID (copiable) y QR */
+export function catTbl(titulo, filas, mark) {
+  return `<table class="it cat"><thead><tr><th>${titulo}</th><th>ID</th><th>QR</th></tr></thead><tbody>${filas.map(f =>
+    `<tr${f.n === mark ? ' class="mr"' : ''}><td class="tn">${esc(f.label)}</td><td>${f.id > 0 ? copyBtn(String(f.id)) : `<span class="dc">${esc(f.id)}</span>`}</td><td class="tq">${catQrBtn(f.ref, f.label, f.id > 0)}</td></tr>`).join('')}</tbody></table>`;
+}
+
 /* tabla de contenedores de una isla del catálogo (mark = n.º a resaltar) */
 export function islaTbl(o, upto, mark) {
-  const n = Math.max(upto, 15);
-  return `<table class="it">${Array.from({ length: n }, (_, k) => {
-    const nm = contName(o, k + 1);
-    return `<tr${k + 1 === mark ? ' class="mr"' : ''}><td>${cellBtn('n', nm)}</td><td>${cellBtn('id', String(contId(o, k + 1)))}</td></tr>`;
-  }).join('')}</table>`;
+  const filas = Array.from({ length: Math.max(upto, 15) }, (_, k) => ({ n: k + 1, label: contName(o, k + 1), id: contId(o, k + 1), ref: `cont:${o.L}:${k + 1}` }));
+  return catTbl('Contenedor', filas, mark);
 }
 
 /* avance de una ruta contra los totales indicados */

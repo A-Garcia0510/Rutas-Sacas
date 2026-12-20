@@ -8,3 +8,7 @@
 .ce.miss{border-style:dashed}.ce.miss .L{background:var(--panel);color:var(--mute)}
 .addf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:16px}
 @media(max-width:600px){.addf{grid-template-columns:minmax(0,1fr)}}
+.it.cat{width:100%;margin-top:6px}.it.cat th:last-child,.it.cat .tq{width:1%;text-align:center}
+.it.cat .tn{font:600 15px "Inter Tight",sans-serif;padding:4px 8px;white-space:nowrap}
+.it.cat .qz{min-height:30px;width:30px;margin:2px 0}.it.cat .qz svg{width:16px;height:16px}
+.dci .c{width:auto;min-height:28px;padding:0 6px;font-size:14px}.dci .qz{width:28px;min-height:28px;border:1px solid var(--line)}.dci .qz svg{width:15px;height:15px}
