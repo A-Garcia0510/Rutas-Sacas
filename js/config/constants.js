@@ -28,7 +28,5 @@ export const HTML2CANVAS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canv
 
 /* Ruta nueva: c contenedores, s NEX, d DC */
 export const R = (c, s, d) => ({ c, s, d });
-export const DEFAULT_ISLAS = () => [
-  { l: 'D', r: [R(4, 7, 0)] }, { l: 'K', r: [R(6, 13, 1)] },
-  { l: 'J', r: [R(2, 3, 0)] }, { l: 'M', r: [R(6, 14, 0), R(5, 12, 0)] },
-];
+/* la app arranca sin islas: el usuario agrega las suyas */
+export const DEFAULT_ISLAS = () => [];
