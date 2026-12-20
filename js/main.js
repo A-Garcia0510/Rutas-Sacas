@@ -32,3 +32,13 @@ if (state.cfg.diaF !== hoy()) setDia(diaSemana());
 router.init();
 emit('changed', 'all');
 sync.init();
+
+/* 🥚 */
+{
+  let n = 0, t;
+  document.querySelector('.logo i').addEventListener('click', () => {
+    clearTimeout(t); t = setTimeout(() => n = 0, 1500);
+    if (++n === 5) { n = 0; emit('toast', 'Aquí estuvo Antonio 👀'); }
+  });
+  console.log('%cAquí estuvo Antonio 👀', 'font:700 14px sans-serif;color:#f5c400');
+}
