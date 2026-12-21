@@ -1,0 +1,23 @@
+rules_version = '2';
+// Reglas de seguridad de Firestore para Rutas y Sacas.
+// Pégalas en Firebase → Firestore Database → Reglas → Publicar.
+//
+// La app inicia una sesión anónima automática en cada navegador (sin pedir nada al usuario).
+// Estas reglas exigen esa sesión y solo permiten las colecciones que usa la app;
+// cualquier otra ruta queda bloqueada.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function sesion() { return request.auth != null; }
+
+    // documentos razonables: evita que alguien llene la base con basura gigante
+    function tamanoOk() { return request.resource == null || request.resource.data.size() < 40; }
+
+    match /actual/{id}         { allow read: if sesion(); allow write: if sesion() && tamanoOk(); }
+    match /config/{id}         { allow read: if sesion(); allow write: if sesion() && tamanoOk(); }
+    match /programaciones/{id} { allow read: if sesion(); allow write: if sesion() && tamanoOk(); }
+    match /islas/{id}          { allow read: if sesion(); allow write: if sesion() && tamanoOk(); }
+    match /sacas/{id}          { allow read: if sesion(); allow write: if sesion() && tamanoOk(); }
+    match /dcs/{id}            { allow read: if sesion(); allow write: if sesion() && tamanoOk(); }
+  }
+}

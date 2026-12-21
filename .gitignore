@@ -1,0 +1,16 @@
+# Firebase CLI: caché y registros locales
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# Dependencias y variables de entorno (por si se agregan más adelante)
+node_modules/
+.env
+.env.*
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

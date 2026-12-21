@@ -14,3 +14,6 @@ export function readRaw(s) {
 export function writeRaw(s, value) {
   try { localStorage.setItem(key(s), value); } catch (e) { /* idem */ }
 }
+export function remove(s) {
+  try { localStorage.removeItem(key(s)); } catch (e) { /* idem */ }
+}
