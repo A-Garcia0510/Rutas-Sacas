@@ -35,7 +35,7 @@ const has = (...k) => k.some(x => dirty.has(x) || dirty.has('all'));
 function flush() {
   queued = false;
   build();
-  if (has('cat', 'isl')) islasView.render();
+  if (has('cat', 'isl', 'ver')) islasView.render();
   if (has('scat', 'dcs', 'cfg')) sacasView.render();
   if (has('progs')) { reindex(); historialView.render(); }
   if (has('cat', 'scat', 'dcs', 'progs')) ajustesView.renderDatos();

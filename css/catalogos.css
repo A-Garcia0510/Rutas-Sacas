@@ -8,10 +8,28 @@
 .ce.miss{border-style:dashed}.ce.miss .L{background:var(--panel);color:var(--mute)}
 .addf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:16px}
 @media(max-width:600px){.addf{grid-template-columns:minmax(0,1fr)}}
-.it.cat{width:100%;margin-top:6px}.it.cat th:last-child,.it.cat .tq{width:1%;text-align:center}
+table.it.cat{display:table}.it.cat{width:100%;margin-top:6px}.it.cat th:last-child,.it.cat .tq{width:1%;text-align:center}
 .it.cat .tn{font:600 15px "Inter Tight",sans-serif;padding:4px 8px;white-space:nowrap}
 .it.cat .qz{min-height:30px;width:30px;margin:2px 0}.it.cat .qz svg{width:16px;height:16px}
 .dci .c{width:auto;min-height:28px;padding:0 6px;font-size:14px}.dci .qz{width:28px;min-height:28px;border:1px solid var(--line)}.dci .qz svg{width:15px;height:15px}
 .addf.f4{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto}
 /* móvil: tipo y n.º lado a lado; ID y botón a todo el ancho */
 @media(max-width:600px){.addf.f4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.addf.f4>:nth-child(n+3){grid-column:1/-1}}
+/* verificación de una isla por puntos de control */
+#caVer:empty{display:none}#caVer{margin:0 0 16px}
+.ce.ver{border:2px solid var(--acc)}
+.ver .vsig{font-size:15px}.ver .vbig{font:700 20px "Inter Tight",sans-serif;color:var(--pur)}
+.ver .vtr{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:14px}
+.ver .vs{color:var(--ok)}.ver .vd{color:var(--red)}.ver .vp{color:var(--ink)}.ver .vn{color:var(--mute)}
+.ver .vh{display:inline-flex;align-items:center;gap:6px;font-size:13px}.ver .vh input{width:80px;min-height:36px}
+.ver .vx{min-height:26px;width:26px;padding:0;border:0;background:none;color:var(--mute)}
+.ver .hit{border-radius:10px;padding:10px 14px}
+/* estado de cada contenedor: verificado / leído distinto / excepción o tramo */
+.vk{font:700 12px "Inter Tight",sans-serif;margin-inline-start:4px}.vk.ok{color:var(--ok)}.vk.mal{color:var(--red)}
+.vo{font:600 11px "Inter Tight",sans-serif;margin-inline-start:4px;padding:1px 5px;border-radius:6px;background:light-dark(#fff1dc,#3a2a10);color:light-dark(#9a5b00,#f5b553)}
+.vley{display:block;margin-top:4px;font-size:12px}
+.vchips{display:flex;flex-wrap:wrap;gap:6px}
+.vchip{display:inline-flex;align-items:center;gap:4px;border-radius:8px;padding:2px 2px 2px 8px;font-size:13px;border:1px solid light-dark(#e3a440,#8a5a12);background:light-dark(#fff7ea,#2a2010)}
+.vchip button{min-height:26px;width:26px;padding:0;border:0;background:none;color:var(--mute)}
+.ce .vd{color:var(--red)}
+.ver .vh select{min-height:36px}

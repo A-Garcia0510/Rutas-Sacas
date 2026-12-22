@@ -1,7 +1,7 @@
 /* Piezas de interfaz reutilizadas por varias vistas */
 import { esc } from '../core/dom.js';
 import { hasMark } from '../models/marks.model.js';
-import { contId, contName } from '../models/islas.model.js';
+import { contName, estadoCont } from '../models/islas.model.js';
 
 /* Celda clicable. kind 'id' → copia y marca; 'n' → solo marca/desmarca (recordatorio) */
 export function cellBtn(kind, label, raw) {
@@ -24,16 +24,29 @@ export const copyBtn = v => `<button class="c" data-cp="${esc(v)}" title="Copiar
 export const catQrBtn = (ref, what, ok = true) =>
   `<button class="qz" data-cqz="${esc(ref)}"${ok ? '' : ' disabled'} title="${ok ? 'Ver QR de ' + esc(what) : 'ID no válido: no hay QR'}" aria-label="Ver QR de ${esc(what)}">${QRI}</button>`;
 
-/* tabla del catálogo: nombre (texto), ID (copiable) y QR */
+/* tabla del catálogo: nombre (texto), ID (copiable) y QR. f.tag: marca opcional junto al nombre */
 export function catTbl(titulo, filas, mark) {
   return `<table class="it cat"><thead><tr><th>${titulo}</th><th>ID</th><th>QR</th></tr></thead><tbody>${filas.map(f =>
-    `<tr${f.n === mark ? ' class="mr"' : ''}><td class="tn">${esc(f.label)}</td><td>${f.id > 0 ? copyBtn(String(f.id)) : `<span class="dc">${esc(f.id)}</span>`}</td><td class="tq">${catQrBtn(f.ref, f.label, f.id > 0)}</td></tr>`).join('')}</tbody></table>`;
+    `<tr${f.n === mark ? ' class="mr"' : ''}><td class="tn">${esc(f.label)}${f.tag || ''}</td><td>${f.id > 0 ? copyBtn(String(f.id)) : `<span class="dc">${esc(f.id)}</span>`}</td><td class="tq">${catQrBtn(f.ref, f.label, f.id > 0)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* marca de un contenedor: ✓ verificado (se leyó su etiqueta y coincide) · ! se leyó otro ID ·
+   sin marca = solo calculado por la enumeración. «exc»/«tramo» = confirmado a mano fuera de la serie */
+export function contTag(e) {
+  const v = e.ver === 'ok' ? '<span class="vk ok" title="Verificado: se leyó su etiqueta">✓</span>'
+    : e.ver === 'mal' ? `<span class="vk mal" title="Se leyó con otro ID: ${e.leido}">! ${e.leido}</span>` : '';
+  const o = e.origen === 'exc' ? '<span class="vo" title="Excepción: solo este contenedor">exc</span>'
+    : e.origen === 'tramo' ? `<span class="vo" title="Tramo desde ${e.tramo.n}">tramo</span>` : '';
+  return v || o ? ` ${v}${o}` : '';
 }
 
 /* tabla de contenedores de una isla del catálogo (mark = n.º a resaltar) */
 export function islaTbl(o, upto, mark) {
-  const filas = Array.from({ length: Math.max(upto, 15) }, (_, k) => ({ n: k + 1, label: contName(o, k + 1), id: contId(o, k + 1), ref: `cont:${o.L}:${k + 1}` }));
-  return catTbl('Contenedor', filas, mark);
+  const filas = Array.from({ length: Math.max(upto, 15) }, (_, k) => {
+    const e = estadoCont(o, k + 1);
+    return { n: k + 1, label: contName(o, k + 1), id: e.id, ref: `cont:${o.L}:${k + 1}`, tag: contTag(e) };
+  });
+  return catTbl('Contenedor', filas, mark) + '<small class="vley">✓ verificado (se leyó la etiqueta) · ! se leyó otro ID · sin marca: calculado</small>';
 }
 
 /* avance de una ruta contra los totales indicados */
