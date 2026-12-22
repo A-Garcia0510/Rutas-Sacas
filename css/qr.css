@@ -33,3 +33,4 @@
   .qi .stage{padding:8px;min-height:0}
   .qi canvas.tag{max-height:none;width:100%}
 }
+.qsrch{display:flex;gap:6px;align-items:center}.qsrch input{flex:1;min-width:0;border:2px solid var(--acc)}.qsrch button{min-height:44px;width:44px;padding:0}

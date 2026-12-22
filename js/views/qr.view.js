@@ -41,7 +41,7 @@ export const setInfo = html => { $('#qInfo').innerHTML = html; };
 export function renderList(items) {
   const list = $('#qList');
   list.innerHTML = '';
-  $('#qCount').textContent = items.length;
+  $('#qCount').textContent = items.length; $('#qCountL').textContent = items.length === 1 ? 'etiqueta' : 'etiquetas';
   $('#qSheet').disabled = $('#qCopy').disabled = !items.length;
   if (!items.length) list.innerHTML = '<div class="qempty">Aún no hay etiquetas para mostrar. Revisa los datos de la izquierda.</div>';
   if (typeof qrcode !== 'function') { list.innerHTML = '<p class="next">Cargando el generador de QR…</p>'; return; }

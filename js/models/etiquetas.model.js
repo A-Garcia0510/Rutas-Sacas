@@ -1,7 +1,9 @@
 /* Datos de las etiquetas QR (qué texto lleva cada QR y qué se imprime) */
 import { state } from './state.js';
 import { serieNex, skId, diaNex, sacaCol, dcKeys, esNex } from './sacas.model.js';
-import { contId, contName } from './islas.model.js';
+import { contId, contName, findById } from './islas.model.js';
+import { parseQR } from './lector.model.js';
+import { num } from './config.model.js';
 import { DIAS, DEFAULT_FAC } from '../config/constants.js';
 import { nf } from '../core/dom.js';
 
@@ -59,4 +61,29 @@ export function itemCatalogo(ref) {
   if (t === 'nex') { const n = +a, rf = state.scat[serieNex(n)]; if (!rf) return null; return { kind: 'nex', id: skId(rf, n), fac: DEFAULT_FAC, asg: String(n), label: nf.format(n), big: nf.format(n), dia: diaNex(n) }; }
   if (t === 'dc') { const d = state.dcs[a]; if (!d) return null; return { kind: 'dc', id: d.id, fac: DEFAULT_FAC, asg: 'DC' + a, label: 'DC ' + a, big: a }; }
   return null;
+}
+
+/* busca etiquetas puntuales en los catálogos (aunque estén fuera del rango del formulario):
+   contenedor (A15, A15_AM1), saca (10500, 10.500, DC 515), un ID, o el texto leído de un QR */
+export function buscarEtiquetas(raw) {
+  const out = [], seen = new Set();
+  const add = ref => { if (seen.has(ref)) return; const x = itemCatalogo(ref); if (x) { seen.add(ref); out.push(x); } };
+  const p = /[{:]/.test(raw) ? parseQR(raw) : null;
+  if (p) { add(p.kind === 'cont' ? `cont:${p.L}:${p.n}` : p.kind + ':' + p.num); return out; }
+  const q = String(raw).toUpperCase().replace(/[.\s]/g, '');
+  const dc = /^DC[-_]?(\d+)$/.exec(q);
+  if (dc) { add('dc:' + +dc[1]); return out; }
+  const nm = /^([A-Z]+)(\d+)(?:_[A-Z0-9]+)?$/.exec(q);
+  if (nm) { add(`cont:${nm[1]}:${+nm[2]}`); return out; }
+  if (!/^\d+$/.test(q)) return out;
+  const n = +q;
+  if (esNex(n)) add('nex:' + n);                                   /* n.º de saca NEX */
+  if (state.dcs[n]) add('dc:' + n);                                /* n.º de DC */
+  const f = findById(n); if (f) add(`cont:${f.o.L}:${f.n}`);       /* ID de contenedor */
+  for (const o of Object.values(state.scat)) {                     /* ID de una NEX */
+    const k = (n - o.refId) / num('sStep', 7), m = o.refNum + k;
+    if (Number.isInteger(k) && serieNex(m) === o.serie) add('nex:' + m);
+  }
+  Object.values(state.dcs).forEach(d => { if (d.id === n) add('dc:' + d.num); });  /* ID de DC */
+  return out;
 }

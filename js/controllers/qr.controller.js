@@ -16,9 +16,17 @@ let qt = 'cont', items = [];
 
 /* arma las etiquetas del tipo elegido y su texto de ayuda */
 function generar() {
-  const f = qrView.form(), fac = f.fac || DEFAULT_FAC;
+  const f = qrView.form(), fac = f.fac || DEFAULT_FAC, q = $('#qQ').value.trim();
   let info;
-  if (qt === 'cont') {
+  $('#qQX').hidden = !q;
+  if (q) {
+    /* búsqueda puntual: cualquier contenedor o saca de los catálogos, sin importar el tipo ni el rango */
+    items = E.buscarEtiquetas(q).map(x => x.kind === 'cont' ? x : { ...x, fac });
+    const qd = /[{:]/.test(q) ? 'el QR leído' : `<b>${esc(q)}</b>`;
+    info = items.length
+      ? `${items.length} resultado${plural(items.length)} para ${qd}. Borra la búsqueda para volver a la lista.`
+      : `<span style="color:var(--red)">No encontré ${qd} en los catálogos.</span> Prueba con A15, 10.500, DC 515 o un ID.`;
+  } else if (qt === 'cont') {
     const r = E.itemsContenedor({ L: f.L, de: f.de, ha: f.ha, fac }); items = r.items;
     info = r.o ? `Isla <b>${esc(f.L)}</b>: ${esc(f.L)}1 = ${r.o.base}, de ${r.o.step} en ${r.o.step}.` : 'No hay islas en el catálogo: registra una en la pestaña Islas.';
   } else if (qt === 'nex') {
@@ -73,7 +81,14 @@ export function abrirGenerador(ref) {
 export function refresh() { qrView.fillSelects(); if (current() === 'qr') generar(); }
 
 export function init() {
-  $$('[data-qt]').forEach(b => b.addEventListener('click', () => { qt = b.dataset.qt; qrView.setTipo(qt); generar(); }));
+  $$('[data-qt]').forEach(b => b.addEventListener('click', () => { qt = b.dataset.qt; $('#qQ').value = ''; qrView.setTipo(qt); generar(); }));
+  let tq;
+  $('#qQ').addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(generar, 150); });
+  $('#qQ').addEventListener('keydown', e => {
+    if (e.key === 'Escape') { $('#qQ').value = ''; generar(); }
+    if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tq); generar(); if (items.length === 1) openZoom(items[0]); }
+  });
+  $('#qQX').addEventListener('click', () => { $('#qQ').value = ''; generar(); $('#qQ').focus(); });
   ['#qIsla', '#qDe', '#qHa', '#qNDe', '#qNCa', '#qNSt', '#qDcs', '#qFac'].forEach(id =>
     $(id).addEventListener(id === '#qIsla' || id === '#qDcs' ? 'change' : 'input', () => {
       if (id === '#qFac') $('#qFac').dataset.touched = 1;

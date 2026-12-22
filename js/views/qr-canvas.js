@@ -3,7 +3,7 @@
    - qPrint: versión para imprimir/descargar
    - qFicha / qScanV: vistas ampliadas de una saca desde la programación */
 import { qPayload } from '../models/etiquetas.model.js';
-import { DIAS } from '../config/constants.js';
+import { DIAS, DCOL, DCRED } from '../config/constants.js';
 
 /* pantallas chicas (móvil): las vistas usan versiones verticales con el QR a todo el ancho.
    Las descargas/impresiones (qPrint) no cambian. */
@@ -28,18 +28,89 @@ export function qDraw(x){
   g.fillText(x.label,60,H/2+6);
   return c;
 }
-/* etiqueta del contenedor en vertical (móvil): QR arriba a todo el ancho, nombre e ID abajo */
-export function qDrawV(x){
-  const W=700,H=930,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-  g.fillStyle='#111';g.beginPath();g.roundRect(0,0,W,H,16);g.fill();
-  g.fillStyle='#f3d56a';g.beginPath();g.roundRect(18,18,W-36,H-36,8);g.fill();
-  g.fillStyle='#fff';g.beginPath();g.roundRect(50,50,W-100,W-100,14);g.fill();
-  qrOn(g,qPayload(x),70,70,W-140);
-  g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';
-  fit(g,x.label,W-80,'700',140,40,'"Inter Tight", Arial, sans-serif');g.fillText(x.label,W/2,W+60);
-  g.fillStyle='#333';fit(g,'ID '+x.id,W-80,'600',40,18);g.fillText('ID '+x.id,W/2,W+150);
+/* ---------- versiones para móvil (solo pantalla) ---------- */
+const sp = (g, px) => { if ('letterSpacing' in g) g.letterSpacing = px + 'px'; };
+const sombra = (g, a, blur, y) => { g.shadowColor = `rgba(0,0,0,${a})`; g.shadowBlur = blur; g.shadowOffsetY = y; };
+const sinSombra = g => { g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0; };
+/* marco de escaneo: esquinas en L alrededor del QR */
+function esquinas(g, x, y, s, col, len, w) {
+  g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round';
+  [[x, y, 1, 1], [x + s, y, -1, 1], [x, y + s, 1, -1], [x + s, y + s, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+    g.beginPath(); g.moveTo(cx, cy + dy * len); g.lineTo(cx, cy); g.lineTo(cx + dx * len, cy); g.stroke();
+  });
+}
+/* pastilla con texto; devuelve su ancho */
+function pill(g, txt, x, y, h, bg, fg, font, alin = 'left') {
+  g.font = font; const w = g.measureText(txt).width + h * .9, x0 = alin === 'right' ? x - w : alin === 'center' ? x - w / 2 : x;
+  g.fillStyle = bg; g.beginPath(); g.roundRect(x0, y - h / 2, w, h, h / 2); g.fill();
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, x0 + w / 2, y + 1); g.textAlign = 'left';
+  return w;
+}
+
+/* contenedor (móvil): placa amarilla con marco negro, QR grande, nombre y ciclo, ID en barra negra */
+export function qContM(x){
+  const W=720,H=1050,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#141413';g.beginPath();g.roundRect(0,0,W,H,40);g.fill();
+  const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#ffe066');gr.addColorStop(1,'#f2c919');
+  g.fillStyle=gr;g.beginPath();g.roundRect(16,16,W-32,H-32,28);g.fill();
+  /* encabezado */
+  g.textBaseline='middle';g.fillStyle='#141413';g.font='800 24px Inter, Arial, sans-serif';sp(g,4);g.fillText('CONTENEDOR',56,74);sp(g,0);
+  if(x.fac)pill(g,x.fac,W-56,74,44,'#141413','#ffe066','700 22px Inter, Arial, sans-serif','right');
+  /* QR */
+  const px=56,py=118,ps=W-112;
+  sombra(g,.18,28,10);g.fillStyle='#fff';g.beginPath();g.roundRect(px,py,ps,ps,28);g.fill();sinSombra(g);
+  qrOn(g,qPayload(x),px+34,py+34,ps-68);
+  /* nombre: A15 grande + ciclo en pastilla */
+  const m=/^([A-Z]+\d+)_([A-Z0-9]+)$/.exec(x.label||''),main=m?m[1]:x.label,cyc=m?m[2]:'';
+  const ny=py+ps+104,pf='800 44px "Inter Tight", Arial, sans-serif';
+  g.font=pf;const pw=cyc?g.measureText(cyc).width+40+18:0;
+  fit(g,main,W-112-pw,'800',128,50,'"Inter Tight", Arial, sans-serif');
+  const mw=g.measureText(main).width,x0=(W-mw-pw)/2;
+  g.fillStyle='#141413';g.textBaseline='middle';g.fillText(main,x0,ny+4);
+  if(cyc)pill(g,cyc,x0+mw+18,ny,64,'#141413','#ffe066',pf);
+  /* ID */
+  const by=H-136;g.fillStyle='#141413';g.beginPath();g.roundRect(40,by,W-80,88,22);g.fill();
+  g.textBaseline='middle';g.fillStyle='#ffe066';g.font='800 22px Inter, Arial, sans-serif';sp(g,3);g.fillText('ID',74,by+45);sp(g,0);
+  g.fillStyle='#fff';g.textAlign='right';fit(g,String(x.id),W-240,'700',46,22);g.fillText(String(x.id),W-74,by+46);g.textAlign='left';
   return c;
 }
+
+/* saca NEX/DC (móvil): tarjeta blanca con banda del color de la serie, número grande, QR con marco de escaneo */
+export function qSacaM(x){
+  const t=x.ctx,dc=x.kind==='dc',col=(t&&t.col)||(dc?DCRED:(DCOL[+x.asg/10000|0]||'#0e6f68')),W=720,H=t?1290:1040,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.beginPath();g.roundRect(0,0,W,H,40);g.fill();
+  /* banda superior */
+  const bh=300;g.save();g.beginPath();g.roundRect(0,0,W,H,40);g.clip();
+  const gr=g.createLinearGradient(0,0,W,bh);gr.addColorStop(0,col);gr.addColorStop(1,'#141413');g.fillStyle=gr;g.fillRect(0,0,W,bh);
+  g.restore();
+  pill(g,dc?'SACA DC':'SACA NEX',48,64,46,'rgba(255,255,255,.95)',col,'800 22px Inter, Arial, sans-serif');
+  if(!dc&&x.dia){g.fillStyle='rgba(255,255,255,.85)';g.font='700 24px Inter, Arial, sans-serif';sp(g,3);g.textAlign='right';g.textBaseline='middle';g.fillText(x.dia.toUpperCase(),W-48,64);g.textAlign='left';sp(g,0);}
+  g.fillStyle='#fff';g.textBaseline='alphabetic';fit(g,(dc?'DC ':'')+x.big,W-96,'800',124,50,'"Inter Tight", Arial, sans-serif');g.fillText((dc?'DC ':'')+x.big,44,200);
+  /* QR montado sobre la banda */
+  const ps=560,px=(W-ps)/2,py=238;
+  sombra(g,.22,34,14);g.fillStyle='#fff';g.beginPath();g.roundRect(px,py,ps,ps,30);g.fill();sinSombra(g);
+  qrOn(g,qPayload(x),px+50,py+50,ps-100);
+  esquinas(g,px+20,py+20,ps-40,col,58,8);
+  /* datos */
+  const iy=py+ps+70;
+  g.textBaseline='middle';g.fillStyle='#8a877e';g.font='800 20px Inter, Arial, sans-serif';sp(g,3);g.fillText('ID DE LA SACA',56,iy);sp(g,0);
+  g.fillStyle='#141413';fit(g,String(x.id),W-112-(x.fac?150:0),'800',58,24,'"Inter Tight", Arial, sans-serif');g.fillText(String(x.id),54,iy+56);
+  if(x.fac)pill(g,x.fac,W-56,iy+56,48,'#f1efe8','#55534c','700 22px Inter, Arial, sans-serif','right');
+  /* ficha (desde la programación): dónde va la saca y estado de la ruta */
+  if(t){
+    const y0=iy+118;g.fillStyle='#ecebe5';g.fillRect(56,y0,W-112,2);
+    const cel=(cx,cy,l,v,w)=>{g.textBaseline='middle';g.fillStyle='#8a877e';g.font='800 18px Inter, Arial, sans-serif';sp(g,3);g.fillText(l,cx,cy);sp(g,0);
+      g.fillStyle='#141413';fit(g,String(v),w,'800',34,16,'"Inter Tight", Arial, sans-serif');g.fillText(String(v),cx,cy+40);};
+    const cw=(W-112)/2-16;
+    cel(56,y0+44,'ISLA · RUTA',t.isla+' · '+t.ruta,cw);cel(56+cw+32,y0+44,'CONTENEDOR',t.cont,cw);
+    cel(56,y0+134,'MADRE',t.madre,cw);
+    g.fillStyle='#8a877e';g.font='800 18px Inter, Arial, sans-serif';sp(g,3);g.fillText('ESTADO',56+cw+32,y0+134);sp(g,0);
+    pill(g,t.ok?'✓ ASIGNADA':'● PENDIENTE',56+cw+32,y0+174,44,t.ok?'#1d7a3d':'#e0a800','#fff','800 20px Inter, Arial, sans-serif');
+  }
+  g.fillStyle=col;g.beginPath();g.roundRect(56,H-46,W-112,8,4);g.fill();
+  return c;
+}
+
 /* etiqueta adhesiva de la saca (la que se imprime y se pega en el precinto): el QR manda */
 export function qSticker(x){
   const W=760,H=470,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
@@ -138,7 +209,7 @@ export function qCustom(x){
   g.fillText(line,W/2,ttl?y+6:y);
   return c;
 }
-export const qView=x=>x.kind==='custom'?qCustom(x):movil()?(x.kind==='cont'?qDrawV(x):qStickerV(x)):x.kind==='cont'?qDraw(x):x.kind==='dc'?qTag(x):basePrecinto(qSticker(x));
+export const qView=x=>x.kind==='custom'?qCustom(x):movil()?(x.kind==='cont'?qContM(x):qSacaM(x)):x.kind==='cont'?qDraw(x):x.kind==='dc'?qTag(x):basePrecinto(qSticker(x));
 export const qPrint=x=>x.kind==='custom'?qCustom(x):x.kind==='cont'?qDraw(x):x.kind==='dc'?qStickerV(x):qSticker(x);
 export function qrOn(g,txt,x0,y0,size){const q=qrcode(0,'M');q.addData(txt);q.make();const n=q.getModuleCount(),c=Math.floor(size/n),o=(size-c*n)/2;g.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(x0+o+k*c,y0+o+r*c,c,c)}
 /* ficha completa estilo credencial (horizontal para NEX, vertical para DC) */

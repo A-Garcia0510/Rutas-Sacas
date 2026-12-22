@@ -23,3 +23,13 @@
 .pr .sl{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums}
 .pr .sl i{font:800 10px Inter,sans-serif;font-style:normal;color:#fff;border-radius:4px;padding:2px 5px}
 .pr footer{padding:10px 16px;border-top:2px solid var(--line);font-weight:700;display:flex;justify-content:space-between;gap:10px;color:var(--mute)}.pr footer b{color:var(--ink)}
+/* móvil: contenedor y # arriba, las 3 sacas en la fila de abajo (la imagen descargada, .cap, no cambia) */
+@media(max-width:600px){
+  #plSec:not(.cap) .pr .gt{grid-template-columns:repeat(3,minmax(0,1fr)) 28px;row-gap:4px;column-gap:6px;padding-inline:12px}
+  #plSec:not(.cap) .pr .gt>:first-child{grid-column:1/4}
+  #plSec:not(.cap) .pr .gt>:last-child{grid-column:4;grid-row:1}
+  #plSec:not(.cap) .pr .gh>:nth-child(n+2):nth-child(-n+4){display:none}
+  #plSec:not(.cap) .pr .sl{font-size:14px;gap:4px}
+  #plSec:not(.cap) .pi>h2{flex-wrap:wrap}
+  #plSec:not(.cap) .pi>h2 small{margin-inline-start:0;flex-basis:100%;font-size:14px}
+}
