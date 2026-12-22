@@ -11,6 +11,14 @@ import * as remote from '../services/remote.js';
 export const ultimoRespaldo = () => +readRaw('bk') || 0;
 export const marcarRespaldo = () => writeRaw('bk', String(Date.now()));
 
+/* excepciones de una isla: solo pares n.º → ID enteros positivos */
+function ovrOk(v) {
+  if (!v || typeof v !== 'object') return {};
+  const ovr = {};
+  for (const [n, id] of Object.entries(v)) if (/^\d+$/.test(n) && +n > 0 && Number.isInteger(+id) && +id > 0) ovr[n] = +id;
+  return Object.keys(ovr).length ? { ovr } : {};
+}
+
 export function buildBackup() {
   return {
     app: BACKUP_APP, version: 2, fecha: new Date().toISOString(),
@@ -25,7 +33,7 @@ export function parseBackup(o) {
   const ok = o && o.app === BACKUP_APP && typeof o.islas === 'object' && typeof o.sacas === 'object' && typeof o.dcs === 'object';
   if (!ok) return { error: 'Ese archivo no es un respaldo de esta plataforma.' };
   const clean = { fecha: String(o.fecha || '').slice(0, 10), islas: {}, sacas: {}, dcs: {} };
-  Object.values(o.islas).forEach(x => { if (x && /^[A-Z]{1,3}$/.test(x.L) && isFinite(x.base) && isFinite(x.step)) clean.islas[x.L] = { L: x.L, base: +x.base, step: +x.step, cic: String(x.cic || 'AM1'), fac: String(x.fac || ''), ref: String(x.ref || ''), refId: +x.refId || +x.base, ts: Date.now() }; });
+  Object.values(o.islas).forEach(x => { if (x && /^[A-Z]{1,3}$/.test(x.L) && isFinite(x.base) && isFinite(x.step)) clean.islas[x.L] = { L: x.L, base: +x.base, step: +x.step, cic: String(x.cic || 'AM1'), fac: String(x.fac || ''), ref: String(x.ref || ''), refId: +x.refId || +x.base, ...ovrOk(x.ovr), ts: Date.now() }; });
   Object.values(o.sacas).forEach(x => { if (x && /^NEX[1-6]$/.test(x.serie) && isFinite(x.refNum) && isFinite(x.refId)) clean.sacas[x.serie] = { serie: x.serie, tipo: 'NEX', refNum: +x.refNum, refId: +x.refId, nStep: +x.nStep || 100, idStep: +x.idStep || 7, ts: Date.now() }; });
   Object.values(o.dcs).forEach(x => { if (x && isFinite(x.num) && isFinite(x.id)) clean.dcs[String(+x.num)] = { num: +x.num, id: +x.id, ts: Date.now() }; });
   const pr = o.programacion; if (pr && Array.isArray(pr.isl) && pr.isl.every(i => i && Array.isArray(i.r))) clean.prog = pr;

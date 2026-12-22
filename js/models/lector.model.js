@@ -5,7 +5,7 @@
 import { state } from './state.js';
 import { num } from './config.model.js';
 import { serieNex, skId, saveDc, saveSerieNex, esNex } from './sacas.model.js';
-import { findById, saveIsla, contId } from './islas.model.js';
+import { findById, saveIsla, saveExcepcion, contId } from './islas.model.js';
 import { nf } from '../core/dom.js';
 
 export function parseQR(raw) {
@@ -59,21 +59,23 @@ function owner(id, q) {
   return '';
 }
 
-/* new | same | conflict */
+/* new | same | conflict (isla: true si el choque es con la enumeración de una isla ya registrada) */
 export function checkQR(q) {
   const ow = owner(q.id, q);
-  if (q.kind === 'cont') { const p = state.cat[q.L]; if (p) { const exp = contId(p, q.n); return exp === q.id ? { st: 'same', ow } : { st: 'conflict', ow, was: `${q.L}${q.n}_${p.cic} ya figura con ID ${exp}` }; } }
+  if (q.kind === 'cont') { const p = state.cat[q.L]; if (p) { const exp = contId(p, q.n); return exp === q.id ? { st: 'same', ow } : { st: 'conflict', ow, isla: true, was: `${q.L}${q.n}_${p.cic} ya figura con ID ${exp}` }; } }
   if (q.kind === 'nex') { const p = state.scat[serieNex(q.num)]; if (p) { const exp = skId(p, q.num); return exp === q.id ? { st: 'same', ow } : { st: 'conflict', ow, was: `la NEX ${nf.format(q.num)} ya figura con ID ${exp}` }; } }
   if (q.kind === 'dc') { const p = state.dcs[String(q.num)]; if (p) return +p.id === q.id ? { st: 'same', ow } : { st: 'conflict', ow, was: `el DC ${q.num} ya figura con ID ${p.id}` }; }
   return { st: ow ? 'conflict' : 'new', ow };
 }
 
 /* registra si es nuevo; si ya existe igual no toca nada; si choca, no guarda salvo force.
+   q.solo (contenedor de una isla ya registrada): guarda solo ese contenedor como excepción, sin recalcular la isla.
    Devuelve { st: 'same'|'conflict'|'saved'|'invalid', q, nm, … } para que la vista arme el mensaje */
 export function registerQR(q, force) {
   const c = checkQR(q), nm = qName(q);
   if (c.st === 'same' && !force) return { st: 'same', q, nm };
-  if (c.st === 'conflict' && !force) return { st: 'conflict', q, nm, was: c.was, ow: c.ow };
+  if (c.st === 'conflict' && !force) return { st: 'conflict', q, nm, was: c.was, ow: c.ow, isla: !!c.isla };
+  if (q.kind === 'cont' && q.solo && state.cat[q.L]) return { st: 'saved', q, nm, force, solo: true, o: saveExcepcion(q.L, q.n, q.id) };
   if (q.kind === 'cont') return { st: 'saved', q, nm, force, o: saveIsla(q.L, q.n, q.id, q.fac, q.cic) };
   if (q.kind === 'dc') { saveDc(q.num, q.id); return { st: 'saved', q, nm }; }
   if (!esNex(q.num)) return { st: 'invalid', q, nm };
