@@ -2,7 +2,7 @@
 .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .ce{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px}
 .ce .h{display:flex;align-items:center;gap:10px}.ce .h .L{width:40px;height:40px;border-radius:8px;background:var(--pur);color:#fff;display:grid;place-items:center;font:700 20px "Inter Tight",sans-serif}
-.ce .h div{margin-inline-end:auto}.ce small{color:var(--mute)}
+.ce .h>div:not(.L){margin-inline-end:auto}.ce .h .L{flex:none}.ce small{color:var(--mute)}
 .ce .bt{display:flex;gap:6px;flex-wrap:wrap}.ce .bt button{min-height:36px;font-size:13px;padding:0 10px}
 .ce table{font-size:14px}
 .ce.miss{border-style:dashed}.ce.miss .L{background:var(--panel);color:var(--mute)}
@@ -12,3 +12,6 @@
 .it.cat .tn{font:600 15px "Inter Tight",sans-serif;padding:4px 8px;white-space:nowrap}
 .it.cat .qz{min-height:30px;width:30px;margin:2px 0}.it.cat .qz svg{width:16px;height:16px}
 .dci .c{width:auto;min-height:28px;padding:0 6px;font-size:14px}.dci .qz{width:28px;min-height:28px;border:1px solid var(--line)}.dci .qz svg{width:15px;height:15px}
+.addf.f4{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto}
+/* móvil: tipo y n.º lado a lado; ID y botón a todo el ancho */
+@media(max-width:600px){.addf.f4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.addf.f4>:nth-child(n+3){grid-column:1/-1}}

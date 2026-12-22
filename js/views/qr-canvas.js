@@ -5,6 +5,15 @@
 import { qPayload } from '../models/etiquetas.model.js';
 import { DIAS } from '../config/constants.js';
 
+/* pantallas chicas (móvil): las vistas usan versiones verticales con el QR a todo el ancho.
+   Las descargas/impresiones (qPrint) no cambian. */
+export const movil = () => matchMedia('(max-width: 700px)').matches;
+/* achica la fuente hasta que el texto quepa en el ancho dado */
+function fit(g, txt, w, peso, max, min, fam = 'Inter, Arial, sans-serif') {
+  let f = max; g.font = `${peso} ${f}px ${fam}`;
+  while (g.measureText(txt).width > w && f > min) { f -= 2; g.font = `${peso} ${f}px ${fam}`; }
+}
+
 export function qDraw(x){
   const W=1200,H=340,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   g.fillStyle='#111';g.beginPath();g.roundRect(8,8,W-16,H-16,10);g.fill();              /* borde negro */
@@ -17,6 +26,18 @@ export function qDraw(x){
   let fs=170;g.fillStyle='#111';g.textBaseline='middle';
   const maxW=qx-90;do{g.font=`700 ${fs}px "Inter Tight", Arial, sans-serif`;fs-=4}while(g.measureText(x.label).width>maxW&&fs>40);
   g.fillText(x.label,60,H/2+6);
+  return c;
+}
+/* etiqueta del contenedor en vertical (móvil): QR arriba a todo el ancho, nombre e ID abajo */
+export function qDrawV(x){
+  const W=700,H=930,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#111';g.beginPath();g.roundRect(0,0,W,H,16);g.fill();
+  g.fillStyle='#f3d56a';g.beginPath();g.roundRect(18,18,W-36,H-36,8);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.roundRect(50,50,W-100,W-100,14);g.fill();
+  qrOn(g,qPayload(x),70,70,W-140);
+  g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';
+  fit(g,x.label,W-80,'700',140,40,'"Inter Tight", Arial, sans-serif');g.fillText(x.label,W/2,W+60);
+  g.fillStyle='#333';fit(g,'ID '+x.id,W-80,'600',40,18);g.fillText('ID '+x.id,W/2,W+150);
   return c;
 }
 /* etiqueta adhesiva de la saca (la que se imprime y se pega en el precinto): el QR manda */
@@ -40,21 +61,22 @@ export function qSticker(x){
   g.font='500 24px Inter, Arial, sans-serif';g.fillStyle='#666';g.fillText(x.fac,tx,340);if(x.dia)g.fillText(x.dia,tx,376);
   return c;
 }
-/* adhesivo vertical para las DC */
+/* adhesivo vertical: el que se imprime para las DC, y la vista móvil de las NEX */
 export function qStickerV(x){
-  const W=520,H=760,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const dc=x.kind==='dc',W=520,H=dc||!x.dia?760:800,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   g.fillStyle='#fff';g.beginPath();g.roundRect(0,0,W,H,26);g.fill();
   g.strokeStyle='#111';g.lineWidth=6;g.beginPath();g.roundRect(3,3,W-6,H-6,24);g.stroke();
   const q=qrcode(0,'M');q.addData(qPayload(x));q.make();
   const n=q.getModuleCount(),cell=Math.floor((W-90)/n),sz=cell*n,qx=(W-sz)/2,qy=40;
   g.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(qx+k*cell,qy+r*cell,cell,cell);
   g.textAlign='center';g.textBaseline='middle';
-  const by=qy+sz+30;g.fillStyle='#c8341f';g.beginPath();g.roundRect(W/2-52,by,104,50,10);g.fill();
-  g.fillStyle='#fff';g.font='700 32px "Inter Tight", Arial, sans-serif';g.fillText('DC',W/2,by+26);
+  const by=qy+sz+30,bw=dc?104:136;g.fillStyle=dc?'#c8341f':'#0e6f68';g.beginPath();g.roundRect(W/2-bw/2,by,bw,50,10);g.fill();
+  g.fillStyle='#fff';g.font='700 32px "Inter Tight", Arial, sans-serif';g.fillText(dc?'DC':'NEX',W/2,by+26);
   g.fillStyle='#111';let fs=120;do{g.font=`700 ${fs}px "Inter Tight", Arial, sans-serif`;fs-=4}while(g.measureText(x.big).width>W-60&&fs>40);
   g.fillText(x.big,W/2,by+120);
-  g.font='600 32px Inter, Arial, sans-serif';g.fillStyle='#333';g.fillText('ID '+x.id,W/2,by+192);
+  g.fillStyle='#333';fit(g,'ID '+x.id,W-60,'600',32,16);g.fillText('ID '+x.id,W/2,by+192);
   g.font='500 26px Inter, Arial, sans-serif';g.fillStyle='#666';g.fillText(x.fac,W/2,by+236);
+  if(!dc&&x.dia)g.fillText(x.dia,W/2,by+272);
   return c;
 }
 /* etiqueta colgante de plástico amarillo (DC) con el adhesivo encima; solo para ver */
@@ -116,24 +138,24 @@ export function qCustom(x){
   g.fillText(line,W/2,ttl?y+6:y);
   return c;
 }
-export const qView=x=>x.kind==='custom'?qCustom(x):x.kind==='cont'?qDraw(x):x.kind==='dc'?qTag(x):basePrecinto(qSticker(x));
+export const qView=x=>x.kind==='custom'?qCustom(x):movil()?(x.kind==='cont'?qDrawV(x):qStickerV(x)):x.kind==='cont'?qDraw(x):x.kind==='dc'?qTag(x):basePrecinto(qSticker(x));
 export const qPrint=x=>x.kind==='custom'?qCustom(x):x.kind==='cont'?qDraw(x):x.kind==='dc'?qStickerV(x):qSticker(x);
 export function qrOn(g,txt,x0,y0,size){const q=qrcode(0,'M');q.addData(txt);q.make();const n=q.getModuleCount(),c=Math.floor(size/n),o=(size-c*n)/2;g.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(x0+o+k*c,y0+o+r*c,c,c)}
 /* ficha completa estilo credencial (horizontal para NEX, vertical para DC) */
-export function qFicha(x){
-  const t=x.ctx,v=x.kind==='dc',W=v?560:900,H=v?780:540,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=(w,sz)=>g.font=`${w} ${sz}px Inter, Arial, sans-serif`;
-  const tipo=v?'DC':'NEX',dia=(t.diaProg||t.tag||'').toUpperCase();
+export function qFicha(x,vert){
+  const t=x.ctx,v=vert??x.kind==='dc',W=v?560:900,H=v?880:540,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=(w,sz)=>g.font=`${w} ${sz}px Inter, Arial, sans-serif`;
+  const tipo=x.kind==='dc'?'DC':'NEX',dia=(t.diaProg||t.tag||'').toUpperCase();
   g.fillStyle='#fff';g.beginPath();g.roundRect(0,0,W,H,28);g.fill();
   const hh=v?200:170;
   g.save();g.beginPath();g.roundRect(0,0,W,H,28);g.clip();
   const gr=g.createLinearGradient(0,0,W,hh);gr.addColorStop(0,t.col);gr.addColorStop(1,'#141413');g.fillStyle=gr;g.fillRect(0,0,W,hh);
   g.globalAlpha=.12;g.fillStyle='#fff';F(900,v?180:200);g.fillText(tipo,v?W-250:W-340,hh+10);g.globalAlpha=1;g.restore();
-  g.fillStyle='#fff';F(700,20);g.fillText(tipo+(v?'':' · '+(DIAS[+x.asg/10000|0]||'').toUpperCase()),32,46);
+  g.fillStyle='#fff';F(700,20);g.fillText(tipo+(x.kind==='dc'?'':' · '+(DIAS[+x.asg/10000|0]||'').toUpperCase()),32,46);
   let fs=v?60:64;F(800,fs);while(g.measureText(x.big).width>(v?W-60:W-460)&&fs>30){fs-=2;F(800,fs)}g.fillText(x.big,30,v?120:122);
-  const qs=v?320:330,qx=v?(W-qs)/2:W-qs-50,qy=v?hh-60:70;
+  const qs=v?420:330,qx=v?(W-qs)/2:W-qs-50,qy=v?hh-60:70;
   g.save();g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=18;g.shadowOffsetY=6;g.fillStyle='#fff';g.beginPath();g.roundRect(qx-15,qy-15,qs+30,qs+30,22);g.fill();g.restore();
   qrOn(g,qPayload(x),qx,qy,qs);
-  const ix=32,iy=v?qy+qs+66:hh+60,row=(i,l,val)=>{const y=iy+i*(v?46:58);g.fillStyle='#999';F(700,v?16:17);g.fillText(l,ix,y);g.fillStyle='#111';F(800,v?24:28);g.fillText(String(val),ix+(v?160:170),y)};
+  const ix=32,iy=v?qy+qs+66:hh+60,row=(i,l,val)=>{const y=iy+i*(v?46:58);g.fillStyle='#999';F(700,v?16:17);g.fillText(l,ix,y);const vx=ix+(v?160:170),vw=(v?W:qx-20)-vx-24;g.fillStyle='#111';fit(g,String(val),vw,'800',v?24:28,14);g.fillText(String(val),vx,y)};
   row(0,'ID',x.id);row(1,'ISLA · RUTA',t.isla+' · '+t.ruta);row(2,'CONTENEDOR',t.cont);row(3,'MADRE',t.madre);
   const ok=t.ok,txt=ok?'✓ RUTA ASIGNADA':'● PENDIENTE';F(800,20);const pw=g.measureText(txt).width+36,py=v?H-62:H-74;
   g.fillStyle=ok?'#1d7a3d':'#e0a800';g.beginPath();g.roundRect(ix,py,pw,44,22);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(txt,ix+18,py+22);

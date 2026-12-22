@@ -110,4 +110,6 @@ export function init() {
   /* las fuentes afectan el dibujo del canvas; la librería QR se carga con defer */
   if (document.fonts) document.fonts.ready.then(() => { if (current() === 'qr') generar(); });
   addEventListener('load', () => { if (current() === 'qr') generar(); });
+  /* al pasar de escritorio a móvil (o al girar la pantalla) cambian los dibujos */
+  matchMedia('(max-width: 700px)').addEventListener('change', () => { if (current() === 'qr') generar(); });
 }

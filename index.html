@@ -8,16 +8,16 @@
 <meta name="claude:search" content="Asignación de rutas y sacas. Incluye una planilla resumida por isla, ruta y contenedor. Programación diaria de islas de sacas: se ingresa cada isla con su cantidad de contenedores, sacas y DC, y la herramienta asigna IDs correlativos (por ejemplo de 7 en 7) a cada contenedor y saca, continuando desde la última programación. Cada valor, isla o tabla completa se copia con un clic para pegarlo en otro sistema. Estilo sala de control en gris acero con acentos morado y rojo, similar a una planilla de despacho o etiquetado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=7">
-<link rel="stylesheet" href="css/header.css?v=7">
-<link rel="stylesheet" href="css/programar.css?v=7">
-<link rel="stylesheet" href="css/rutas.css?v=7">
-<link rel="stylesheet" href="css/catalogos.css?v=7">
-<link rel="stylesheet" href="css/planilla.css?v=7">
-<link rel="stylesheet" href="css/historial.css?v=7">
-<link rel="stylesheet" href="css/qr.css?v=7">
-<link rel="stylesheet" href="css/zoom.css?v=7">
-<link rel="stylesheet" href="css/ajustes.css?v=7">
+<link rel="stylesheet" href="css/base.css?v=8">
+<link rel="stylesheet" href="css/header.css?v=8">
+<link rel="stylesheet" href="css/programar.css?v=8">
+<link rel="stylesheet" href="css/rutas.css?v=8">
+<link rel="stylesheet" href="css/catalogos.css?v=8">
+<link rel="stylesheet" href="css/planilla.css?v=8">
+<link rel="stylesheet" href="css/historial.css?v=8">
+<link rel="stylesheet" href="css/qr.css?v=8">
+<link rel="stylesheet" href="css/zoom.css?v=8">
+<link rel="stylesheet" href="css/ajustes.css?v=8">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <script type="module" src="js/main.js"></script>
 </head>
@@ -103,7 +103,7 @@
     <label>Escanear etiqueta de saca (NEX o DC)<input id="skScan" autocomplete="off" placeholder="Escanea el QR y la saca se guarda sola"></label>
     <button class="pri" id="skScanGo">Leer</button>
   </div>
-  <div class="box addf" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto">
+  <div class="box addf f4">
     <label>Tipo<select id="skT" style="min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:inherit"><option value="NEX">NEX</option><option value="DC">DC</option></select></label>
     <label>N.º de saca<input id="skN" type="number" placeholder="Ej.: 10000 o 515"></label>
     <label>ID de la saca<input id="skI" type="number" placeholder="ID que trae el QR"></label>

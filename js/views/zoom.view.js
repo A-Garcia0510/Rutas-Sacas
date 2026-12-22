@@ -1,12 +1,14 @@
 /* Vista ampliada (modal) de una etiqueta */
 import { $, $$ } from '../core/dom.js';
 import { qPayload } from '../models/etiquetas.model.js';
-import { qView, qFicha, qScanV, basePrecinto, baseColgante } from './qr-canvas.js';
+import { qView, qFicha, qScanV, basePrecinto, baseColgante, movil } from './qr-canvas.js';
 
 /* x: etiqueta; mode: 'scan' | 'ficha'; ok: si la ruta de la saca está asignada */
 export function render(x, mode, ok) {
   const sac = x.kind !== 'cont' && x.ctx;
-  const big = sac ? (mode === 'scan' ? qScanV(x) : (x.kind === 'dc' ? baseColgante : basePrecinto)(qFicha(x))) : qView(x);
+  /* en móvil la ficha va vertical y sin la base decorativa, para que el QR use todo el ancho */
+  const ficha = () => movil() ? qFicha(x, true) : (x.kind === 'dc' ? baseColgante : basePrecinto)(qFicha(x));
+  const big = sac ? (mode === 'scan' ? qScanV(x) : ficha()) : qView(x);
   if (sac) {
     const zb = $('#zmOk');
     zb.textContent = ok ? '✓ Ruta ' + x.ctx.ruta + ' asignada · desmarcar' : 'Marcar ruta ' + x.ctx.ruta + ' como asignada';

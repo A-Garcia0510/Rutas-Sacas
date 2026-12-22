@@ -86,7 +86,7 @@ export function renderRutas() {
     }).join('');
     if (!rts && (flt !== 'all' || q)) return '';
     const allOk = p.rutas.length && p.rutas.every(r => r.ok);
-    return `<div class="ic" id="isla-${pi}"><div class="ih"${allOk ? ' style="background:light-dark(#eefaf1,#13261a);border-color:var(--ok)"' : ''}><input class="l" data-il="${pi}" maxlength="3" value="${esc(i.l)}" aria-label="Letra de la isla"><h3>Isla ${esc(p.L)}<small>${p.nC} contenedores · ${p.nN} NEX${p.nD ? ` + ${p.nD} DC` : ''}</small></h3><span class="ids ${cat[p.L] ? 'si' : 'no'}">${cat[p.L] ? 'IDs ✓' : 'sin IDs'}</span><button data-addr="${pi}">+ Ruta</button><button class="x" data-del="${pi}" aria-label="Quitar isla ${esc(p.L)}">✕</button></div>${rts || '<p class="next" style="padding:0 14px">Sin rutas.</p>'}</div>`;
+    return `<div class="ic" id="isla-${pi}"><div class="ih"${allOk ? ' style="background:light-dark(#eefaf1,#13261a);border-color:var(--ok)"' : ''}><input class="l" data-il="${pi}" maxlength="3" value="${esc(i.l)}" aria-label="Letra de la isla"><h3>Isla ${esc(p.L)}<small>${p.nC} contenedor${p.nC === 1 ? '' : 'es'} · ${p.nN} NEX${p.nD ? ` + ${p.nD} DC` : ''}</small></h3><span class="ids ${cat[p.L] ? 'si' : 'no'}">${cat[p.L] ? 'IDs ✓' : 'sin IDs'}</span><button data-addr="${pi}">+ Ruta</button><button class="x" data-del="${pi}" aria-label="Quitar isla ${esc(p.L)}">✕</button></div>${rts || '<p class="next" style="padding:0 14px">Sin rutas.</p>'}</div>`;
   }).join('');
   $('#out').innerHTML = html || `<p class="next">${q ? 'Nada coincide con la búsqueda.' : flt === 'pend' ? '✓ No quedan rutas pendientes.' : flt === 'ok' ? 'Aún no hay rutas asignadas.' : 'Agrega una isla en el panel de la izquierda.'}</p>`;
   vista.cur = -1;

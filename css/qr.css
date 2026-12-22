@@ -28,3 +28,8 @@
 .qbar button:disabled{opacity:.45;cursor:default}
 .qempty{grid-column:1/-1;text-align:center;padding:40px 16px;border:2px dashed var(--line);border-radius:14px;color:var(--mute)}
 .qi .warnq{font-size:12px;color:var(--red);font-weight:600}
+@media(max-width:700px){
+  .ql{grid-template-columns:minmax(0,1fr)}
+  .qi .stage{padding:8px;min-height:0}
+  .qi canvas.tag{max-height:none;width:100%}
+}

@@ -106,3 +106,10 @@ body.dense .ct td{padding:2px 8px}body.dense .rh{padding:6px 12px}body.dense .ih
 .ct tr.fmatch td:first-child{background:linear-gradient(90deg,light-dark(#e0b400,#a68400) 0 4px,light-dark(#fffbe6,#262313) 4px)}
 .ct tr.fmatch.cur td{background:light-dark(#fff3c4,#3a3212)}
 .ct tr.fmatch.cur td:first-child{background:linear-gradient(90deg,var(--acc) 0 4px,light-dark(#fff3c4,#3a3212) 4px)}
+@media(max-width:700px){
+  .ct,.ct tbody,.ct tr,.ct td{display:block;width:auto}
+  .ct td.cn{width:auto;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding-bottom:2px}
+  .ct td.cn+td{border-top:0;padding-top:2px;padding-bottom:10px}
+  .ct .cid{margin:0}
+  .chip{max-width:100%}
+}
