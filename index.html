@@ -12,11 +12,11 @@
 <link rel="stylesheet" href="css/header.css?v=8">
 <link rel="stylesheet" href="css/programar.css?v=8">
 <link rel="stylesheet" href="css/rutas.css?v=8">
-<link rel="stylesheet" href="css/catalogos.css?v=10">
+<link rel="stylesheet" href="css/catalogos.css?v=11">
 <link rel="stylesheet" href="css/planilla.css?v=8">
 <link rel="stylesheet" href="css/historial.css?v=8">
-<link rel="stylesheet" href="css/qr.css?v=8">
-<link rel="stylesheet" href="css/zoom.css?v=8">
+<link rel="stylesheet" href="css/qr.css?v=10">
+<link rel="stylesheet" href="css/zoom.css?v=10">
 <link rel="stylesheet" href="css/ajustes.css?v=8">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <script type="module" src="js/main.js"></script>
@@ -83,6 +83,7 @@
 
 <section data-v="islas">
   <div class="top"><div><h1>Catálogo de islas</h1><p>Los IDs de contenedor son fijos: basta con una etiqueta por isla. Escanéala en Programación o escríbela aquí.</p></div></div>
+  <nav class="cidx" id="catIdx" aria-label="Ir a una isla"></nav>
   <div class="box addf scan" style="grid-template-columns:minmax(0,1fr) auto">
     <label>Escanear etiqueta de contenedor<input id="caScan" autocomplete="off" placeholder="Escanea el QR y la isla se guarda sola"></label>
     <button class="pri" id="caScanGo">Leer</button>
@@ -125,6 +126,7 @@
         <button data-qt="nex" aria-pressed="false"><i class="ic2"></i><b>Saca NEX</b><small>Ficha sobre precinto</small></button>
         <button data-qt="dc" aria-pressed="false"><i class="ic3"></i><b>Saca DC</b><small>Etiqueta colgante</small></button>
         <button data-qt="cus" aria-pressed="false"><i class="ic4"></i><b>Custom</b><small>Cualquier texto</small></button>
+        <button data-qt="rng" aria-pressed="false"><i class="ic5"></i><b>Rango handheld</b><small>2 QR: desde y hasta, para imprimir sacas</small></button>
       </div>
       <div class="box qf">
       <h2 class="qft" id="qTitle">Contenedor</h2>
@@ -135,6 +137,11 @@
       <div id="qNex" class="qf" hidden>
         <div class="two"><label>Desde n.º<input id="qNDe" type="number" min="10000" max="69999" value="10000"></label><label>Cantidad<input id="qNCa" type="number" min="1" max="200" value="10"></label></div>
         <label>Salto entre sacas<input id="qNSt" type="number" min="1" value="100"></label>
+      </div>
+      <div id="qRng" class="qf" hidden>
+        <div class="two"><label>Desde n.º<input id="qRDe" type="number" min="1" value="10000"></label><label>Hasta n.º<input id="qRHa" type="number" min="1" value="10005"></label></div>
+        <label>Salto entre rangos<input id="qRSt" type="number" min="1" value="100"></label>
+        <div class="two rnav"><button id="qRPrev">‹ Anterior</button><button class="pri" id="qRNext">Siguiente ›</button></div>
       </div>
       <div id="qCus" class="qf" hidden>
         <label>Título (opcional)<input id="qCT" maxlength="40" placeholder="Ej.: Bodega 3"></label>
@@ -158,7 +165,7 @@
   </div>
 </section>
 
-<div class="zm" id="zm" hidden role="dialog" aria-modal="true" aria-label="Vista ampliada"><button class="zx" id="zmX" aria-label="Cerrar">✕</button><div id="zmTools" class="zmt" hidden role="group" aria-label="Vista"><button data-zmm="scan" aria-pressed="true">Modo escaneo</button><button data-zmm="ficha" aria-pressed="false">Ficha completa</button><button id="zmOk" class="zok"></button></div><img id="zmI" alt=""><p id="zmT"></p></div>
+<div class="zm" id="zm" hidden role="dialog" aria-modal="true" aria-label="Vista ampliada"><button class="zx" id="zmX" aria-label="Cerrar">✕</button><div id="zmTools" class="zmt" hidden role="group" aria-label="Vista"><button data-zmm="scan" aria-pressed="true">Modo escaneo</button><button data-zmm="ficha" aria-pressed="false">Ficha completa</button><button id="zmOk" class="zok"></button></div><img id="zmI" alt="" draggable="false"><div id="zmNav" class="zn" hidden role="group" aria-label="Cambiar de QR"><button data-zn="-1" aria-label="QR anterior">‹</button><span id="zmN" aria-live="polite"></span><button data-zn="1" aria-label="QR siguiente">›</button></div><div id="zmRng" class="zr" hidden role="group" aria-label="Cambiar de rango"><button data-zr="-1"><b>‹ Anterior</b><small></small></button><button data-zr="1" class="pri"><b>Siguiente ›</b><small></small></button></div><p id="zmT"></p></div>
 
 <section data-v="historial" hidden>
   <div class="top"><div><h1>Historial</h1><p>Una programación por día y ciclo. Ábrela para revisarla o corregirla, o úsala como base para armar el día de hoy más rápido.</p></div></div>

@@ -27,15 +27,18 @@ function detalleIsla(o) {
 export function render() {
   const { cat, isl } = state, v = activa();
   const faltan = isl.map(i => normL(i.l)).filter(L => L && !cat[L]);
+  /* índice de letras (móvil): salta directo a la isla */
+  const letras = [...new Set([...Object.keys(cat).sort(), ...faltan])];
+  $('#catIdx').innerHTML = letras.length > 3 ? letras.map(L => `<button data-irisla="${esc(L)}"${cat[L] ? '' : ' class="miss"'} aria-label="Ir a la isla ${esc(L)}">${esc(L)}</button>`).join('') : '';
   $('#cat').innerHTML = Object.keys(cat).sort().map(L => {
     const o = cat[L];
     const verBtn = v && v.L === L ? '' : `<button data-cver="${esc(L)}">Verificar</button>`;
-    return `<div class="ce"><div class="h"><div class="L">${esc(L)}</div><div><b>Isla ${esc(L)}</b><br><small>${esc(L)}1 = ${o.base} · salto ${o.step}${o.fac ? ' · ' + esc(o.fac) : ''}<br>Ref.: ${esc(o.ref)} = ${o.refId}</small></div></div>
+    return `<div class="ce" data-isla="${esc(L)}"><div class="h"><div class="L">${esc(L)}</div><div><b>Isla ${esc(L)}</b><br><small>${esc(L)}1 = ${o.base} · salto ${o.step}${o.fac ? ' · ' + esc(o.fac) : ''}<br>Ref.: ${esc(o.ref)} = ${o.refId}</small></div></div>
     ${detalleIsla(o)}
     <details><summary>Ver contenedores y QR</summary>${islaTbl(o, 0)}</details>
     <div class="bt">${verBtn}<button data-genqr="cont:${esc(L)}">Generar etiquetas</button><button data-cl="${esc(L)}">Copiar lista</button><button data-cdel="${esc(L)}">Quitar</button></div></div>`;
   }).join('')
-    + faltan.map(L => `<div class="ce miss"><div class="h"><div class="L">${esc(L)}</div><div><b>Isla ${esc(L)}</b><br><small>Falta: escanea o escribe una etiqueta de esta isla.</small></div></div></div>`).join('')
+    + faltan.map(L => `<div class="ce miss" data-isla="${esc(L)}"><div class="h"><div class="L">${esc(L)}</div><div><b>Isla ${esc(L)}</b><br><small>Falta: escanea o escribe una etiqueta de esta isla.</small></div></div></div>`).join('')
     || '<p class="next">Aún no hay islas en el catálogo.</p>';
   renderVer();
 }

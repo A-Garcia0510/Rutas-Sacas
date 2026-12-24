@@ -13,6 +13,29 @@ import { maxVerificado } from '../models/islas.model.js';
 import { num } from '../models/config.model.js';
 
 let qt = 'cont', items = [];
+/* rango del handheld: ancho = hasta − desde (10000 a 10005 → 5); parte en la base NEX del día hasta que se edite */
+let rAncho = 5, rTocado = false;
+
+function rangoDelDia() {
+  if (rTocado) return;
+  const b = num('sNum', 10000); qrView.setRango(b, b + rAncho);
+}
+
+function moverRango(dir) {
+  const { rDe, rSalto } = qrView.form(), de = rDe + dir * rSalto;
+  if (de < 1) { toast('No hay un rango anterior'); return; }
+  rTocado = true; $('#qQ').value = '';
+  qrView.setRango(de, de + rAncho); generar();
+}
+
+/* cambio de rango desde el visor: mueve el mismo formulario, así al cerrar queda en el rango que se veía */
+const rangoZoom = {
+  vecinos() {
+    const { rDe, rHa, rSalto } = qrView.form(), t = de => de > 0 ? `${de} a ${de + rHa - rDe}` : '';
+    return { ant: t(rDe - rSalto), sig: t(rDe + rSalto) };
+  },
+  mover(dir) { moverRango(dir); return items; },
+};
 
 /* arma las etiquetas del tipo elegido y su texto de ayuda */
 function generar() {
@@ -37,6 +60,10 @@ function generar() {
     const r = E.itemsCustom({ raw: f.raw, porLinea: f.porLinea, titulo: f.titulo }); items = r.items;
     info = r.vacio ? 'Escribe o escanea un texto: cada QR se arma al tiro.'
       : `${items.length} QR personalizado${plural(items.length)}.` + (r.largos ? ` <span style="color:var(--red)">${r.largos} texto${plural(r.largos)} muy largo${plural(r.largos)} (máx. 1.200 caracteres).</span>` : '');
+  } else if (qt === 'rng') {
+    const r = E.itemsRango({ de: f.rDe, ha: f.rHa }), sig = f.rDe + f.rSalto; items = r.items;
+    info = r.ok ? `Escanea <b>DESDE</b> y luego <b>HASTA</b>: son <b>${r.cant}</b> etiqueta${plural(r.cant)}, de ${f.rDe} a ${f.rHa}. Siguiente rango: <b>${sig} a ${sig + f.rHa - f.rDe}</b>.`
+      : '<span style="color:var(--red)">Revisa el rango:</span> «Hasta» debe ser igual o mayor que «Desde».';
   } else {
     const r = E.itemsDc({ sel: f.sel, fac }); items = r.items;
     info = r.total ? `${items.length} etiquetas DC.` : 'No hay DC registrados: agrégalos en la pestaña Sacas.';
@@ -53,14 +80,14 @@ async function guardar(name, canvas) {
 function descargarTodas() {
   if (!items.length) { toast('No hay etiquetas'); return; }
   const k0 = items[0].kind, sk = k0 !== 'cont';
-  const cols = k0 === 'dc' ? 4 : sk ? 3 : 2;
+  const cols = Math.min(items.length, k0 === 'dc' ? 4 : sk ? 3 : 2);
   const w = k0 === 'custom' ? 680 : k0 === 'dc' ? 520 : sk ? 760 : 1200;
   const h = k0 === 'custom' ? 860 : k0 === 'dc' ? 760 : sk ? 420 : 340;
   const gap = 40, rows = Math.ceil(items.length / cols), c = document.createElement('canvas');
   c.width = cols * w + (cols + 1) * gap; c.height = rows * h + (rows + 1) * gap;
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
   items.forEach((x, i) => g.drawImage(qPrint(x), gap + (i % cols) * (w + gap), gap + Math.floor(i / cols) * (h + gap)));
-  const t = qt === 'cont' ? 'Contenedores ' + $('#qIsla').value : qt === 'nex' ? 'Sacas NEX' : qt === 'cus' ? 'Custom' : 'Sacas DC';
+  const t = qt === 'cont' ? 'Contenedores ' + $('#qIsla').value : qt === 'nex' ? 'Sacas NEX' : qt === 'cus' ? 'Custom' : qt === 'rng' ? items.map(x => x.text).join(' a ') : 'Sacas DC';
   guardar(`Etiquetas QR ${t}.png`, c);
 }
 
@@ -96,6 +123,12 @@ export function init() {
       if (id === '#qIsla') { $('#qFac').dataset.touched = $('#qHa').dataset.touched = ''; qrView.fillSelects(); }
       generar();
     }));
+  /* al cambiar «Desde», «Hasta» lo sigue con el mismo ancho */
+  $('#qRDe').addEventListener('input', () => { rTocado = true; const de = +$('#qRDe').value; if (de > 0) $('#qRHa').value = de + rAncho; generar(); });
+  $('#qRHa').addEventListener('input', () => { rTocado = true; const { rDe, rHa } = qrView.form(); if (rDe > 0 && rHa >= rDe) rAncho = rHa - rDe; generar(); });
+  $('#qRSt').addEventListener('input', generar);
+  $('#qRPrev').addEventListener('click', () => moverRango(-1));
+  $('#qRNext').addEventListener('click', () => moverRango(1));
   let t;
   ['#qCX', '#qCT'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(t); t = setTimeout(generar, 250); }));
   $('#qCL').addEventListener('change', generar);
@@ -110,7 +143,7 @@ export function init() {
     generar(); toast('Archivo cargado');
   });
   $('#qList').addEventListener('click', e => {
-    const cv = e.target.closest('canvas[data-zi]'); if (cv) return openZoom(items[+cv.dataset.zi]);
+    const cv = e.target.closest('canvas[data-zi]'); if (cv) { const x = items[+cv.dataset.zi]; return openZoom(x, items, x.rango ? rangoZoom : null); }
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.qc) copy(E.qPayload(items[+b.dataset.qc]), 'Texto del QR copiado');
     if (b.dataset.qd) { const x = items[+b.dataset.qd]; guardar(`QR ${x.label.replace(/[^A-Za-z0-9 ._-]/g, '')}.png`, qPrint(x)); }
@@ -122,7 +155,7 @@ export function init() {
   $('#qSheet').addEventListener('click', descargarTodas);
 
   on('etiquetas:refresh', refresh);
-  on('route', v => { if (v === 'qr') { qrView.fillSelects(); generar(); } });
+  on('route', v => { if (v === 'qr') { qrView.fillSelects(); rangoDelDia(); generar(); } });
   /* las fuentes afectan el dibujo del canvas; la librería QR se carga con defer */
   if (document.fonts) document.fonts.ready.then(() => { if (current() === 'qr') generar(); });
   addEventListener('load', () => { if (current() === 'qr') generar(); });

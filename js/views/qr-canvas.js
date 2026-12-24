@@ -226,9 +226,18 @@ export function qCustom(x){
   g.fillText(line,W/2,ttl?y+6:y);
   return c;
 }
-export const qView=x=>x.kind==='custom'?qCustom(x):movil()?(x.kind==='cont'?qContM(x):qSacaM(x)):x.kind==='cont'?qDraw(x):x.kind==='dc'?qTag(x):basePrecinto(qSticker(x));
+/* rango del handheld (móvil): QR a todo el ancho con su margen blanco, y abajo DESDE/HASTA con el número */
+export function qRangoM(x){
+  const W=580,H=720,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.beginPath();g.roundRect(0,0,W,H,36);g.fill();
+  qrOn(g,x.text,60,60,W-120);
+  pill(g,x.rango,W/2,570,60,x.rango==='DESDE'?'#176b34':'#141413','#fff','800 34px Inter, Arial, sans-serif','center');
+  g.fillStyle='#141413';g.textAlign='center';g.textBaseline='middle';fit(g,x.text,W-60,'800',100,40,'"Inter Tight", Arial, sans-serif');g.fillText(x.text,W/2,660);
+  return c;
+}
+export const qView=x=>x.rango&&movil()?qRangoM(x):x.kind==='custom'?qCustom(x):movil()?(x.kind==='cont'?qContM(x):qSacaM(x)):x.kind==='cont'?qDraw(x):x.kind==='dc'?qTag(x):basePrecinto(qSticker(x));
 export const qPrint=x=>x.kind==='custom'?qCustom(x):x.kind==='cont'?qDraw(x):x.kind==='dc'?qStickerV(x):qSticker(x);
-export function qrOn(g,txt,x0,y0,size){const q=qrcode(0,'M');q.addData(txt);q.make();const n=q.getModuleCount(),c=Math.floor(size/n),o=(size-c*n)/2;g.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(x0+o+k*c,y0+o+r*c,c,c)}
+export function qrOn(g,txt,x0,y0,size){const q=qrcode(0,'M');q.addData(txt);q.make();const n=q.getModuleCount(),c=Math.floor(size/n),o=Math.floor((size-c*n)/2);g.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(x0+o+k*c,y0+o+r*c,c,c)}
 /* ficha completa estilo credencial (horizontal para NEX, vertical para DC) */
 export function qFicha(x,vert){
   const t=x.ctx,v=vert??x.kind==='dc',W=v?560:900,H=v?880:540,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=(w,sz)=>g.font=`${w} ${sz}px Inter, Arial, sans-serif`;

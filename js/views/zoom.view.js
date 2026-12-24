@@ -1,5 +1,5 @@
 /* Vista ampliada (modal) de una etiqueta */
-import { $, $$ } from '../core/dom.js';
+import { $, $$, reducedMotion } from '../core/dom.js';
 import { qPayload } from '../models/etiquetas.model.js';
 import { qView, qFicha, qScanV, qSacaM, basePrecinto, baseColgante, movil } from './qr-canvas.js';
 
@@ -21,9 +21,30 @@ export function render(x, mode, ok) {
   $('#zmT').textContent = qPayload(x);
 }
 
+/* flechas y posición cuando hay varios QR para recorrer (label: el que se está viendo) */
+export function renderNav(i, n, label) {
+  $('#zmNav').hidden = n < 2; $('#zm').classList.toggle('varios', n > 1);
+  $('#zmN').textContent = n > 1 ? `${label} · ${i + 1} de ${n}` : '';
+}
+/* botones Anterior / Siguiente rango. r: { ant, sig } con el texto de cada destino ('' = no hay) o null */
+export function renderRango(r) {
+  $('#zmRng').hidden = !r; $('#zm').classList.toggle('rango', !!r); if (!r) return;
+  $$('#zmRng [data-zr]').forEach(b => {
+    const t = b.dataset.zr === '1' ? r.sig : r.ant;
+    b.disabled = !t; b.querySelector('small').textContent = t || '—';
+  });
+}
+/* la imagen acompaña al dedo; dx = 0 la devuelve a su sitio */
+export function arrastrar(dx) { $('#zmI').style.transform = dx ? `translateX(${dx}px)` : ''; }
+/* entrada del QR nuevo desde el lado hacia el que se avanza */
+export function entrar(dir) {
+  arrastrar(0);
+  if (!reducedMotion()) $('#zmI').animate([{ transform: `translateX(${dir * 90}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 180, easing: 'ease-out' });
+}
+
 /* muestra una imagen cualquiera (p. ej. la planilla si la descarga falla) */
 export function showImage(src, text) {
-  $('#zmI').src = src; $('#zmT').textContent = text; $('#zmTools').hidden = true; $('#zm').hidden = false;
+  $('#zmI').src = src; $('#zmT').textContent = text; $('#zmTools').hidden = true; renderNav(0, 0); renderRango(null); $('#zm').hidden = false;
 }
 
 export function open() { $('#zm').hidden = false; $('#zmX').focus(); }

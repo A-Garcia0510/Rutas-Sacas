@@ -1,5 +1,5 @@
 /* Controlador de "Islas": escaneo, alta manual y catálogo */
-import { $, esc, toast, copy } from '../core/dom.js';
+import { $, $$, esc, toast, copy, reducedMotion } from '../core/dom.js';
 import { state } from '../models/state.js';
 import { parseQR, registerQR } from '../models/lector.model.js';
 import { deleteIsla, listaTxt, maxVerificado, quitarExcepcion, quitarTramo } from '../models/islas.model.js';
@@ -64,6 +64,11 @@ export function init() {
   $('#caScan').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); escanear(); } });
   $('#caScanGo').addEventListener('click', escanear);
   $('#caGo').addEventListener('click', guardarManual);
+  $('#catIdx').addEventListener('click', e => {
+    const b = e.target.closest('[data-irisla]'); if (!b) return;
+    const c = $$('#cat [data-isla]').find(x => x.dataset.isla === b.dataset.irisla);
+    if (c) c.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  });
   $('#cat').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (accionResultado(b)) return;

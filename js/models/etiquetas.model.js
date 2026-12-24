@@ -37,6 +37,13 @@ export function itemsCustom({ raw, porLinea, titulo }) {
   return { items, largos, vacio: !raw.trim() };
 }
 
+/* rango para el handheld: dos QR de texto plano (solo el número), el primero y el último a imprimir */
+export function itemsRango({ de, ha }) {
+  const ok = Number.isSafeInteger(de) && Number.isSafeInteger(ha) && de > 0 && ha >= de;
+  const qr = (t, n) => ({ kind: 'custom', text: String(n), title: `${t} ${n}`, label: `${t} ${n}`, rango: t });
+  return { items: ok ? [qr('DESDE', de), qr('HASTA', ha)] : [], ok, cant: ok ? ha - de + 1 : 0 };
+}
+
 export function itemsDc({ sel, fac }) {
   const keys = (sel.length ? sel : dcKeys()).sort((a, b) => a - b), items = [];
   keys.forEach(n => { const d = state.dcs[n]; if (d) items.push({ kind: 'dc', id: d.id, fac, asg: 'DC' + n, label: 'DC ' + n, big: String(n) }); });

@@ -11,3 +11,14 @@
   .zmt .zok{margin:0;flex-basis:100%}
   .zm img{max-width:100%;max-height:78vh;padding:8px;border-radius:12px}
 }
+/* recorrer varios QR: deslizar, flechas ‹ › o teclado */
+.zm.varios{touch-action:pan-y pinch-zoom;overflow:hidden;user-select:none}
+.zn{display:flex;align-items:center;gap:14px;color:#fff;font:700 16px "Inter Tight",sans-serif;cursor:default}
+.zn button{width:56px;min-height:48px;padding:0;font-size:26px;line-height:1;background:#2a2925;border-color:#4a4942;color:#fff}
+.zn span{min-width:150px;text-align:center}
+/* cambiar de rango sin cerrar (Rango handheld) */
+.zr{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,440px);cursor:default}
+.zr button{min-height:58px;padding:4px 8px;display:grid;place-content:center;line-height:1.25}.zr b{font-size:16px}.zr small{font-size:13px;font-weight:600;opacity:.75}
+.zr button:disabled{opacity:.4;cursor:default}
+.zm.rango img{max-height:62vh}.zm.rango p{display:none}
+@media(max-width:700px){.zm.varios img{max-height:70vh}.zm.rango img{max-height:58vh}}

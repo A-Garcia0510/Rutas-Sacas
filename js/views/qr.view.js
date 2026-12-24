@@ -6,13 +6,14 @@ import { dcKeys } from '../models/sacas.model.js';
 import { qPayload } from '../models/etiquetas.model.js';
 import { qView } from './qr-canvas.js';
 
-const TITULOS = { cont: 'Contenedor', nex: 'Saca NEX', dc: 'Saca DC', cus: 'QR personalizado' };
+const TITULOS = { cont: 'Contenedor', nex: 'Saca NEX', dc: 'Saca DC', cus: 'QR personalizado', rng: 'Rango handheld' };
 const PREVIEW_MAX = 60;
 
 export function setTipo(qt) {
   $$('[data-qt]').forEach(x => x.setAttribute('aria-pressed', x.dataset.qt === qt));
-  $('#qCont').hidden = qt !== 'cont'; $('#qNex').hidden = qt !== 'nex'; $('#qDc').hidden = qt !== 'dc'; $('#qCus').hidden = qt !== 'cus';
-  $('#qFacL').hidden = qt === 'cus';
+  $('#qCont').hidden = qt !== 'cont'; $('#qNex').hidden = qt !== 'nex'; $('#qDc').hidden = qt !== 'dc'; $('#qCus').hidden = qt !== 'cus'; $('#qRng').hidden = qt !== 'rng';
+  $('#qFacL').hidden = qt === 'cus' || qt === 'rng';
+  $('.qg').dataset.tipo = qt;
   $('#qTitle').textContent = TITULOS[qt];
 }
 
@@ -22,6 +23,7 @@ export function form() {
     fac: $('#qFac').value.trim(),
     L: $('#qIsla').value, de: +$('#qDe').value, ha: +$('#qHa').value,
     nDe: +$('#qNDe').value, nCant: +$('#qNCa').value, nSalto: +$('#qNSt').value,
+    rDe: +$('#qRDe').value, rHa: +$('#qRHa').value, rSalto: Math.max(1, $('#qRSt').value | 0),
     raw: $('#qCX').value, porLinea: $('#qCL').checked, titulo: $('#qCT').value.trim(),
     sel: [...$('#qDcs').selectedOptions].map(o => o.value),
   };
@@ -40,6 +42,9 @@ export function fillSelects() {
   ha.max = max || 1;
   if (!ha.dataset.touched || +ha.value > max) ha.value = max;
 }
+
+/* escribe el rango del handheld en el formulario */
+export function setRango(de, ha) { $('#qRDe').value = de; $('#qRHa').value = ha; }
 
 export const setInfo = html => { $('#qInfo').innerHTML = html; };
 
