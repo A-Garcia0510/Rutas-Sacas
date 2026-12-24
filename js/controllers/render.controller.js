@@ -36,7 +36,7 @@ function flush() {
   queued = false;
   build();
   if (has('cat', 'isl', 'ver')) islasView.render();
-  if (has('scat', 'dcs', 'cfg')) sacasView.render();
+  if (has('scat', 'dcs', 'cfg', 'verSk')) sacasView.render();
   if (has('progs')) { reindex(); historialView.render(); }
   if (has('cat', 'scat', 'dcs', 'progs')) ajustesView.renderDatos();
   if (has('cat', 'scat', 'dcs')) emit('etiquetas:refresh');

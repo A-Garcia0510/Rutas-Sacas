@@ -9,7 +9,7 @@ import { qPrint } from '../views/qr-canvas.js';
 import { openZoom } from './zoom.controller.js';
 import { current, go } from './router.controller.js';
 import { state } from '../models/state.js';
-import { largoCatalogo } from '../models/islas.model.js';
+import { maxVerificado } from '../models/islas.model.js';
 import { num } from '../models/config.model.js';
 
 let qt = 'cont', items = [];
@@ -25,10 +25,11 @@ function generar() {
     const qd = /[{:]/.test(q) ? 'el QR leído' : `<b>${esc(q)}</b>`;
     info = items.length
       ? `${items.length} resultado${plural(items.length)} para ${qd}. Borra la búsqueda para volver a la lista.`
-      : `<span style="color:var(--red)">No encontré ${qd} en los catálogos.</span> Prueba con A15, 10.500, DC 515 o un ID.`;
+      : `<span style="color:var(--red)">No encontré ${qd} entre lo registrado y verificado.</span> Prueba con A15, 10.500, DC 515 o un ID.`;
   } else if (qt === 'cont') {
     const r = E.itemsContenedor({ L: f.L, de: f.de, ha: f.ha, fac }); items = r.items;
-    info = r.o ? `Isla <b>${esc(f.L)}</b>: ${esc(f.L)}1 = ${r.o.base}, de ${r.o.step} en ${r.o.step}.` : 'No hay islas en el catálogo: registra una en la pestaña Islas.';
+    info = r.o ? (r.max ? `Isla <b>${esc(f.L)}</b>: QR hasta <b>${esc(f.L)}${r.max}</b>, el último verificado. En esta lista: <b>${items.filter(x => x.ver).length} verificados</b> y <b>${items.filter(x => !x.ver).length} calculados</b> (placa blanca con marco a franjas). Verifica más en Islas y se actualizan solos.`
+      : `<span style="color:var(--red)">La isla ${esc(f.L)} no tiene contenedores verificados.</span> Escanea sus etiquetas en Islas → Verificar.`) : 'No hay islas en el catálogo: registra una en la pestaña Islas.';
   } else if (qt === 'nex') {
     const r = E.itemsNex({ de: f.nDe, cant: f.nCant, salto: f.nSalto, fac }); items = r.items;
     info = r.miss.length ? `<span style="color:var(--red)">Falta registrar la serie NEX de ${esc(r.miss.join(', '))} en Sacas.</span>` : `${items.length} etiquetas NEX. Formato supuesto: assignment = número de la saca.`;
@@ -69,8 +70,7 @@ export function abrirGenerador(ref) {
   qt = t; qrView.setTipo(t);
   qrView.fillSelects();
   if (t === 'cont' && state.cat[a]) {
-    $('#qIsla').value = a; $('#qFac').dataset.touched = ''; qrView.fillSelects();
-    $('#qDe').value = 1; $('#qHa').value = Math.max(15, largoCatalogo(state.cat[a]));
+    $('#qIsla').value = a; $('#qFac').dataset.touched = $('#qHa').dataset.touched = ''; $('#qDe').value = 1; qrView.fillSelects();
   }
   if (t === 'nex') { $('#qNDe').value = a; $('#qNCa').value = 10; $('#qNSt').value = num('sNStep', 100); }
   if (t === 'dc') [...$('#qDcs').options].forEach(o => { o.selected = false; });
@@ -92,7 +92,8 @@ export function init() {
   ['#qIsla', '#qDe', '#qHa', '#qNDe', '#qNCa', '#qNSt', '#qDcs', '#qFac'].forEach(id =>
     $(id).addEventListener(id === '#qIsla' || id === '#qDcs' ? 'change' : 'input', () => {
       if (id === '#qFac') $('#qFac').dataset.touched = 1;
-      if (id === '#qIsla') { $('#qFac').dataset.touched = ''; qrView.fillSelects(); }
+      if (id === '#qHa') { const o = state.cat[$('#qIsla').value]; $('#qHa').dataset.touched = o && +$('#qHa').value < maxVerificado(o) ? 1 : ''; }
+      if (id === '#qIsla') { $('#qFac').dataset.touched = $('#qHa').dataset.touched = ''; qrView.fillSelects(); }
       generar();
     }));
   let t;

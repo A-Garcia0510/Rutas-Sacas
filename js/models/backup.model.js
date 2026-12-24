@@ -41,7 +41,7 @@ export function parseBackup(o) {
   if (!ok) return { error: 'Ese archivo no es un respaldo de esta plataforma.' };
   const clean = { fecha: String(o.fecha || '').slice(0, 10), islas: {}, sacas: {}, dcs: {} };
   Object.values(o.islas).forEach(x => { if (x && /^[A-Z]{1,3}$/.test(x.L) && isFinite(x.base) && isFinite(x.step)) clean.islas[x.L] = { L: x.L, base: +x.base, step: +x.step, cic: String(x.cic || 'AM1'), fac: String(x.fac || ''), ref: String(x.ref || ''), refId: +x.refId || +x.base, ...tramosOk(x.tramos), ...mapaOk('ovr', x.ovr), ...mapaOk('vf', x.vf), ts: Date.now() }; });
-  Object.values(o.sacas).forEach(x => { if (x && /^NEX[1-6]$/.test(x.serie) && isFinite(x.refNum) && isFinite(x.refId)) clean.sacas[x.serie] = { serie: x.serie, tipo: 'NEX', refNum: +x.refNum, refId: +x.refId, nStep: +x.nStep || 100, idStep: +x.idStep || 7, ts: Date.now() }; });
+  Object.values(o.sacas).forEach(x => { if (x && /^NEX[1-6]$/.test(x.serie) && isFinite(x.refNum) && isFinite(x.refId)) clean.sacas[x.serie] = { serie: x.serie, tipo: 'NEX', refNum: +x.refNum, refId: +x.refId, nStep: +x.nStep || 100, idStep: +x.idStep || 7, ...mapaOk('vf', x.vf), ts: Date.now() }; });
   Object.values(o.dcs).forEach(x => { if (x && isFinite(x.num) && isFinite(x.id)) clean.dcs[String(+x.num)] = { num: +x.num, id: +x.id, ts: Date.now() }; });
   const pr = o.programacion; if (pr && Array.isArray(pr.isl) && pr.isl.every(i => i && Array.isArray(i.r))) clean.prog = pr;
   if (Array.isArray(o.historial)) clean.hist = o.historial.filter(h => h && typeof h.id === 'string' && isFinite(h.ts));

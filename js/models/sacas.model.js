@@ -29,12 +29,23 @@ export function saveDc(n, id) {
 
 export function saveSerieNex(n, id) {
   const serie = serieNex(n), prev = state.scat[serie];
-  const o = { serie, tipo: 'NEX', refNum: n, refId: id, nStep: num('sNStep', 1), idStep: num('sStep', 7), ts: Date.now() };
-  state.scat = { ...state.scat, [serie]: o };
+  const vf = prev && prev.vf ? { vf: { ...prev.vf, [n]: id } } : {};   /* lo ya leído se conserva */
+  const o = { serie, tipo: 'NEX', refNum: n, refId: id, nStep: num('sNStep', 1), idStep: num('sStep', 7), ...vf, ts: Date.now() };
+  return { o: guardarSerie(o), prev };
+}
+
+/* lecturas de etiquetas reales (vf = { n: id }); no cambian los IDs calculados */
+export function guardarLecturas(serie, vf) {
+  const { vf: _, ...o } = state.scat[serie];
+  return guardarSerie({ ...o, ...(Object.keys(vf).length ? { vf } : {}), ts: Date.now() });
+}
+
+function guardarSerie(o) {
+  state.scat = { ...state.scat, [o.serie]: o };
   persist.scat();
-  remote.set('sacas/' + serie, o).catch(() => emit('toast', 'No se pudo guardar la saca en la base'));
+  remote.set('sacas/' + o.serie, o).catch(() => emit('toast', 'No se pudo guardar la saca en la base'));
   emit('changed', 'scat');
-  return { o, prev };
+  return o;
 }
 
 export function deleteDc(k) {

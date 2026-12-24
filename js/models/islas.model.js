@@ -28,6 +28,17 @@ export function estadoCont(o, k) {
   return { id, origen: esExcepcion(o, k) ? 'exc' : t ? 'tramo' : 'base', tramo: t, leido, ver: leido == null ? '' : leido === id ? 'ok' : 'mal' };
 }
 
+/* último contenedor verificado (0 si no hay): hasta aquí se listan los contenedores y se generan QR.
+   Más allá los IDs son solo calculados y pueden ser de otra isla. Sube solo al verificar otro. */
+export const maxVerificado = o => Math.max(0, ...Object.keys(o.vf || {}).map(Number).filter(n => +o.vf[n] === contId(o, n)));
+/* ¿se leyó su etiqueta real y coincide? (si no, su ID es solo calculado) */
+export const verificado = (o, k) => estadoCont(o, k).ver === 'ok';
+/* ¿se puede generar el QR de este contenedor? (dentro de lo verificado y sin una lectura que lo contradiga) */
+export function puedeQR(o, k) {
+  const e = estadoCont(o, k);
+  return k >= 1 && k <= maxVerificado(o) && e.id > 0 && e.ver !== 'mal';
+}
+
 /* deja la isla en su forma mínima: sin tramos que no cambian nada ni excepciones iguales a la serie */
 function normalizar(o) {
   const tr = [...(o.tramos || [])].filter(t => t.n > 1).sort((a, b) => a.n - b.n), out = [];
@@ -125,8 +136,15 @@ export function deleteIsla(L) {
   emit('changed', 'cat');
 }
 
-/* ¿a qué isla/contenedor corresponde este ID? (excepciones primero, luego cada tramo de la serie) */
+/* ¿a qué isla/contenedor corresponde este ID? Primero entre lo verificado de todas las islas: un ID
+   calculado más allá puede coincidir con uno real de otra isla (A23 calculado = B10 verificado). */
 export function findById(id) {
+  for (const o of Object.values(state.cat))
+    for (let n = maxVerificado(o); n >= 1; n--) if (contId(o, n) === +id && puedeQR(o, n)) return { o, n };
+  return findCalculado(id);
+}
+/* excepciones primero, luego cada tramo de la serie */
+function findCalculado(id) {
   for (const o of Object.values(state.cat))
     for (const [n, x] of Object.entries(o.ovr || {})) if (+x === +id) return { o, n: +n };
   for (const o of Object.values(state.cat)) {

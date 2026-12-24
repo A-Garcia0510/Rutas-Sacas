@@ -3,7 +3,7 @@
 import { state, persist } from './state.js';
 import { setDia } from './config.model.js';
 import { isD, serieNex, skId, diaNex } from './sacas.model.js';
-import { normL } from './islas.model.js';
+import { normL, contId, puedeQR, verificado } from './islas.model.js';
 import { R, MAX_SACAS } from '../config/constants.js';
 import { diaSemana } from '../core/fechas.js';
 import { emit } from '../core/bus.js';
@@ -72,7 +72,7 @@ export function computePlan() {
   const picked = new Set();
   state.isl.forEach(i => i.r.forEach(r => (r.slots || []).flat().forEach(x => { if (/^D:/.test(x)) picked.add(x.slice(2)); })));
   const libres = Object.keys(dcs).filter(n => !picked.has(n)).sort((a, b) => a - b);
-  const avisos = { sinId: [], pend: [], solape: [], estimados: [] };
+  const avisos = { sinId: [], pend: [], solape: [], estimados: [], sinVer: [] };
 
   const plan = state.isl.map(i => {
     const L = normL(i.l) || '?', ct = cat[L];
@@ -88,7 +88,8 @@ export function computePlan() {
       if ((r.tn != null && nN !== +r.tn) || (r.td != null && nD !== +r.td)) avisos.pend.push(`${L} R${ri + 1}`);
       const cont = sl.map(ts => {
         const k = cn++;
-        const c = { n: `${L}${k}_${v.cic}`, id: ct ? String(ct.base + (k - 1) * ct.step) : '', sac: [] };
+        const c = { n: `${L}${k}_${v.cic}`, id: ct ? String(contId(ct, k)) : '', qr: !!ct && puedeQR(ct, k), ver: !!ct && verificado(ct, k), sac: [] };
+        if (ct && !c.qr) avisos.sinVer.push(L + k);
         ts.forEach(t => {
           if (isD(t)) {
             const n = t.length > 2 ? t.slice(2) : libres.shift();

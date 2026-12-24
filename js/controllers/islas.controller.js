@@ -2,7 +2,7 @@
 import { $, esc, toast, copy } from '../core/dom.js';
 import { state } from '../models/state.js';
 import { parseQR, registerQR } from '../models/lector.model.js';
-import { deleteIsla, listaTxt, largoCatalogo, quitarExcepcion, quitarTramo } from '../models/islas.model.js';
+import { deleteIsla, listaTxt, maxVerificado, quitarExcepcion, quitarTramo } from '../models/islas.model.js';
 import { NM } from '../config/constants.js';
 import { regHtml } from '../views/lector.view.js';
 import * as islasView from '../views/islas.view.js';
@@ -69,8 +69,8 @@ export function init() {
     if (accionResultado(b)) return;
     if (b.dataset.genqr) return abrirGenerador(b.dataset.genqr);
     if (b.dataset.cl) {
-      const o = state.cat[b.dataset.cl];
-      copy(listaTxt(o, Math.max(15, largoCatalogo(o))), 'Lista copiada');
+      const o = state.cat[b.dataset.cl], max = maxVerificado(o);
+      if (max) copy(listaTxt(o, max), `Lista copiada hasta ${o.L}${max}`); else toast('No hay contenedores verificados');
     }
     if (b.dataset.cdel) deleteIsla(b.dataset.cdel);
     if (b.dataset.cver) {

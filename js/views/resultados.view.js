@@ -4,7 +4,7 @@
 import { esc, nf, plural } from '../core/dom.js';
 import { state } from '../models/state.js';
 import { sacaCol, sacaTag, diaNex } from '../models/sacas.model.js';
-import { contId, contName, usados } from '../models/islas.model.js';
+import { contId, contName, puedeQR } from '../models/islas.model.js';
 import { islaHoy } from '../models/buscador.model.js';
 import { hasMark } from '../models/marks.model.js';
 import { cellBtn, islaTbl, progPill } from './components.js';
@@ -40,7 +40,7 @@ export function tarjeta(m, { ir = true } = {}) {
     sub = `Contenedor ${m.k + 1} de ${r.cont.length} de la ruta · ${c.sac.length} saca${plural(c.sac.length)}${c.id ? '' : ' · <span class="srw">isla sin IDs en el catálogo</span>'}`;
   }
   const qz = m.tipo === 'saca' ? `${m.pi}.${m.ri}.${m.k}.${m.j}` : `${m.pi}.${m.ri}.${m.k}`;
-  const tieneQR = m.tipo === 'saca' ? !!c.sac[m.j].id && !c.sac[m.j].est : !!c.id;
+  const tieneQR = m.tipo === 'saca' ? !!c.sac[m.j].id && !c.sac[m.j].est : c.qr;
   return `<div class="hit sr${r.ok ? ' ok' : ''}">
     <div class="srh">${titulo}${estado(r.ok)}<small>${sub}</small></div>
     <div class="srm">Isla <b>${esc(p.L)}</b> · Ruta <b>${m.ri + 1}</b> (${esc(r.rango.replace(' a ', ' → '))}) · madre <b>${esc(r.madre)}</b><span class="srp">${progPill(r)}</span></div>
@@ -61,13 +61,13 @@ export function tarjetaIsla(m, { ir = true } = {}) {
 /* algo que existe en los catálogos pero no en la programación de hoy */
 export function tarjetaCatalogo(c) {
   if (c.tipo === 'contCat') {
-    const { o, n } = c, nm = contName(o, n), id = contId(o, n), hoy = islaHoy(o.L);
+    const { o, n } = c, nm = contName(o, n), id = contId(o, n), qr = puedeQR(o, n), hoy = islaHoy(o.L);
     const neg = o.base <= 0 ? `<div class="srw">⚠ La referencia de la isla ${esc(o.L)} da IDs negativos o en cero (${esc(o.L)}1 = ${o.base}). Revisa su registro en Islas: probablemente el ID o el n.º del contenedor se escribió mal.</div>` : '';
     return `<div class="hit sr">
-      <div class="srh"><b>${esc(nm)}</b> · ID ${cellBtn('id', String(id))}${copiado(String(id))}${fuera}<small>Del catálogo de islas · ${esc(o.L)}1 = ${o.base} · salto ${o.step}${o.fac ? ' · ' + esc(o.fac) : ''} · referencia ${esc(o.ref)} = ${o.refId}</small></div>
+      <div class="srh"><b>${esc(nm)}</b> · ID ${qr ? cellBtn('id', String(id)) + copiado(String(id)) : `${id} <span class="srw">calculado, sin verificar</span>`}${fuera}<small>Del catálogo de islas · ${esc(o.L)}1 = ${o.base} · salto ${o.step}${o.fac ? ' · ' + esc(o.fac) : ''} · referencia ${esc(o.ref)} = ${o.refId}</small></div>
       <div class="srm">${hoy ? `Hoy la isla <b>${esc(o.L)}</b> usa <b>${esc(hoy.desde || '—')} → ${esc(hoy.hasta || '—')}</b> en ${hoy.rutas} ruta${plural(hoy.rutas)}: ${esc(nm)} no entra en ninguna.` : `La isla <b>${esc(o.L)}</b> no está en la programación de hoy.`}</div>${neg}
-      <details class="srd"><summary>Ver contenedores de la isla ${esc(o.L)}</summary>${islaTbl(o, Math.max(n, usados(o.L)), n)}</details>
-      <div class="bt">${id > 0 ? `<button data-cqz="cont:${esc(o.L)}:${n}">Ver QR</button>` : ''}<button data-scl="${esc(o.L)}">Copiar lista de la isla</button>${hoy ? `<button data-goisla="${hoy.pi}">Ir a la isla ${esc(o.L)}</button>` : ''}</div>
+      <details class="srd"><summary>Ver contenedores de la isla ${esc(o.L)}</summary>${islaTbl(o, n)}</details>
+      <div class="bt">${qr ? `<button data-cqz="cont:${esc(o.L)}:${n}">Ver QR</button>` : ''}<button data-scl="${esc(o.L)}">Copiar lista de la isla</button>${hoy ? `<button data-goisla="${hoy.pi}">Ir a la isla ${esc(o.L)}</button>` : ''}</div>
     </div>`;
   }
   if (c.tipo === 'nexCat') {

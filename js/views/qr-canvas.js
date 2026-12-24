@@ -14,18 +14,34 @@ function fit(g, txt, w, peso, max, min, fam = 'Inter, Arial, sans-serif') {
   while (g.measureText(txt).width > w && f > min) { f -= 2; g.font = `${peso} ${f}px ${fam}`; }
 }
 
+/* contenedor verificado: placa amarilla con marco negro y sello verde ✓.
+   contenedor calculado: placa blanca con marco a franjas y sello naranja ≈. El marco y el texto
+   se distinguen también en impresión en blanco y negro. */
+const SELLO = { ok: ['✓ VERIFICADO', '#176b34'], calc: ['≈ CALCULADO · SIN VERIFICAR', '#a84300'] };
+const sello = x => x.ver ? SELLO.ok : SELLO.calc;
+/* marco del contenedor: negro liso (verificado) o franjas diagonales negras y naranjas (calculado) */
+function marco(g, x, y, w, h, r, liso) {
+  g.save(); g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = '#111'; g.fill();
+  if (!liso) {
+    g.clip(); g.strokeStyle = '#ffb066'; g.lineWidth = 16;
+    for (let d = -h; d < w; d += 46) { g.beginPath(); g.moveTo(x + d, y + h); g.lineTo(x + d + h, y); g.stroke(); }
+  }
+  g.restore();
+}
+
 export function qDraw(x){
   const W=1200,H=340,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-  g.fillStyle='#111';g.beginPath();g.roundRect(8,8,W-16,H-16,10);g.fill();              /* borde negro */
-  g.fillStyle='#f3d56a';g.fillRect(28,28,W-56,H-56);         /* fondo amarillo */
+  marco(g,8,8,W-16,H-16,10,x.ver);
+  g.fillStyle=x.ver?'#f3d56a':'#fff';g.fillRect(28,28,W-56,H-56);
   /* QR a la derecha */
   const q=qrcode(0,'M');q.addData(qPayload(x));q.make();
   const n=q.getModuleCount(),box=H-96,cell=Math.floor(box/n),sz=cell*n,qx=W-56-sz-20,qy=(H-sz)/2;
   g.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(qx+k*cell,qy+r*cell,cell,cell);
   /* texto grande a la izquierda */
-  let fs=170;g.fillStyle='#111';g.textBaseline='middle';
+  let fs=150;g.fillStyle='#111';g.textBaseline='middle';
   const maxW=qx-90;do{g.font=`700 ${fs}px "Inter Tight", Arial, sans-serif`;fs-=4}while(g.measureText(x.label).width>maxW&&fs>40);
-  g.fillText(x.label,60,H/2+6);
+  g.fillText(x.label,60,140);
+  const [st,sc]=sello(x);pill(g,st,60,258,52,sc,'#fff','800 28px Inter, Arial, sans-serif');
   return c;
 }
 /* ---------- versiones para móvil (solo pantalla) ---------- */
@@ -50,11 +66,12 @@ function pill(g, txt, x, y, h, bg, fg, font, alin = 'left') {
 /* contenedor (móvil): placa amarilla con marco negro, QR grande, nombre y ciclo, ID en barra negra */
 export function qContM(x){
   const W=720,H=1050,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-  g.fillStyle='#141413';g.beginPath();g.roundRect(0,0,W,H,40);g.fill();
+  marco(g,0,0,W,H,40,x.ver);
   const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#ffe066');gr.addColorStop(1,'#f2c919');
-  g.fillStyle=gr;g.beginPath();g.roundRect(16,16,W-32,H-32,28);g.fill();
+  g.fillStyle=x.ver?gr:'#fff';g.beginPath();g.roundRect(16,16,W-32,H-32,28);g.fill();
   /* encabezado */
-  g.textBaseline='middle';g.fillStyle='#141413';g.font='800 24px Inter, Arial, sans-serif';sp(g,4);g.fillText('CONTENEDOR',56,74);sp(g,0);
+  g.textBaseline='middle';g.fillStyle='#141413';
+  const [st,sc]=sello(x);pill(g,st,56,74,48,sc,'#fff','800 23px Inter, Arial, sans-serif');
   if(x.fac)pill(g,x.fac,W-56,74,44,'#141413','#ffe066','700 22px Inter, Arial, sans-serif','right');
   /* QR */
   const px=56,py=118,ps=W-112;

@@ -24,6 +24,7 @@
 .qi .stage{border-radius:10px;padding:14px;min-height:200px;background:radial-gradient(120% 90% at 30% 20%,light-dark(#fbfaf5,#2c2b25),light-dark(#e4e1d6,#1a1915));display:grid;place-items:center}
 .qi canvas{width:100%;height:auto;display:block}.qi canvas.tag{width:auto;max-width:100%;max-height:300px;margin:0 auto}
 .qi .qh{display:flex;align-items:center;gap:8px;padding:0 4px}.qi .qh b{font:800 16px "Inter Tight",sans-serif;margin-inline-end:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qi .qh small{color:var(--mute);font-size:12px;white-space:nowrap}
+.qv{font:700 12px "Inter Tight",sans-serif;white-space:nowrap}.qv.ok{color:var(--ok)}.qv.calc{color:light-dark(#a84300,#ffb066)}
 .qi .bt{display:grid;grid-template-columns:1fr 1fr;gap:6px}.qi .bt button{min-height:36px;font-size:13px;padding:0 8px}
 .qbar button:disabled{opacity:.45;cursor:default}
 .qempty{grid-column:1/-1;text-align:center;padding:40px 16px;border:2px dashed var(--line);border-radius:14px;color:var(--mute)}

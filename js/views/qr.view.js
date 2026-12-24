@@ -1,6 +1,7 @@
 /* Vista "Generador QR": formulario lateral y lista de etiquetas */
 import { $, $$, esc } from '../core/dom.js';
 import { state } from '../models/state.js';
+import { maxVerificado } from '../models/islas.model.js';
 import { dcKeys } from '../models/sacas.model.js';
 import { qPayload } from '../models/etiquetas.model.js';
 import { qView } from './qr-canvas.js';
@@ -34,6 +35,10 @@ export function fillSelects() {
   $('#qDcs').innerHTML = dcKeys().map(n => `<option value="${esc(n)}"${sel.has(n) ? ' selected' : ''}>DC ${esc(n)} · ID ${esc(state.dcs[n].id)}</option>`).join('');
   const o = state.cat[$('#qIsla').value];
   if (o && o.fac && !$('#qFac').dataset.touched) $('#qFac').value = o.fac;
+  /* «Hasta» sigue al último verificado, salvo que se haya pedido un número menor */
+  const ha = $('#qHa'), max = o ? maxVerificado(o) : 0;
+  ha.max = max || 1;
+  if (!ha.dataset.touched || +ha.value > max) ha.value = max;
 }
 
 export const setInfo = html => { $('#qInfo').innerHTML = html; };
@@ -54,7 +59,8 @@ export function renderList(items) {
     const qh = document.createElement('div'); qh.className = 'qh'; qh.title = qPayload(x);
     const nb = document.createElement('b'); nb.textContent = x.kind === 'custom' ? (x.title || x.text) : x.label;
     const ns = document.createElement('small'); ns.textContent = x.kind === 'custom' ? x.text.length + ' caract.' : 'ID ' + x.id;
-    qh.append(nb, ns); d.appendChild(qh);
+    if (x.kind === 'cont') { const s = document.createElement('span'); s.className = 'qv ' + (x.ver ? 'ok' : 'calc'); s.textContent = x.ver ? '✓ Verificado' : '≈ Calculado'; qh.append(nb, s, ns); }
+    else qh.append(nb, ns); d.appendChild(qh);
     const bt = document.createElement('div'); bt.className = 'bt';
     bt.innerHTML = `<button data-qd="${i}">Descargar</button><button data-qc="${i}">Copiar texto</button>`;
     d.appendChild(bt);

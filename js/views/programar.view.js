@@ -47,7 +47,7 @@ function chip(pi, ri, k, j, s, hit) {
 function filaContenedor(pi, ri, r, c, k, H) {
   const hit = H && H.conts.has(`${pi}.${ri}.${k}`);
   const m = k === r.cont.length - 1;
-  return `<tr id="c-${pi}-${ri}-${k}" class="${c.sac.length ? '' : 'empty'}${m ? ' mr' : ''}${hit ? ' fmatch' : ''}"><td class="cn"><span class="cnm">${cellBtn('n', c.n)}${qrBtn(`${pi}.${ri}.${k}`, !!c.id, c.n)}${m ? '<span class="md">MADRE</span>' : ''}</span><div class="cid">${c.id ? cellBtn('id', c.id) : '<span class="dc">sin ID</span>'}</div></td>
+  return `<tr id="c-${pi}-${ri}-${k}" class="${c.sac.length ? '' : 'empty'}${m ? ' mr' : ''}${hit ? ' fmatch' : ''}"><td class="cn"><span class="cnm">${cellBtn('n', c.n)}${qrBtn(`${pi}.${ri}.${k}`, c.qr, c.n)}${m ? '<span class="md">MADRE</span>' : ''}</span><div class="cid">${c.id ? cellBtn('id', c.id) : '<span class="dc">sin ID</span>'}</div></td>
     <td><div class="sacs">${c.sac.map((s, j) => chip(pi, ri, k, j, s, H && H.sacas.has(`${pi}.${ri}.${k}.${j}`))).join('')}
       ${c.sac.length < 3 ? ['N', 'D'].map(t => `<button class="ad${t === 'D' ? ' d' : ''}" data-add="${t}" data-pi="${pi}" data-ri="${ri}" data-k="${k}" aria-label="Agregar ${t === 'D' ? 'DC' : 'NEX'} a ${esc(c.n)}">+ ${t === 'D' ? 'DC' : 'NEX'}</button>`).join('') : ''}${c.sac.length ? '' : '<span class="esac">sin sacas</span>'}</div></td></tr>`;
 }
@@ -161,6 +161,7 @@ export function renderAvisos(W) {
   if (W.solape.length) w.push(`Rutas que se cruzan: <b>${esc(W.solape.join('; '))}</b>`);
   if (W.pend.length) w.push(`Rutas que no cuadran con su total: <b>${esc(W.pend.join(', '))}</b>`);
   if (W.sinId.length) w.push(`Islas sin IDs (regístralas en Islas): <b>${esc(W.sinId.join(', '))}</b>`);
+  if (W.sinVer.length) w.push(`Contenedores sin verificar (ID calculado, sin QR): <b>${esc(W.sinVer.join(', '))}</b>`);
   if (W.estimados.length) w.push(`IDs estimados, falta registrar en Sacas: <b>${esc(W.estimados.join(', '))}</b>`);
   $('#warn').innerHTML = w.length ? '<ul class="wl">' + w.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
 }

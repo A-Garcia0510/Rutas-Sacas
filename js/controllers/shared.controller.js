@@ -11,7 +11,7 @@ import { state } from '../models/state.js';
 import { toggleOk } from '../models/programacion.model.js';
 import { rutaConCabecera } from '../models/export.model.js';
 import { itemFromPlan, itemCatalogo } from '../models/etiquetas.model.js';
-import { listaTxt, usados, largoCatalogo } from '../models/islas.model.js';
+import { listaTxt, maxVerificado } from '../models/islas.model.js';
 import { openZoom } from './zoom.controller.js';
 
 /* clic en una celda de ID o nombre (data-key) */
@@ -40,10 +40,10 @@ export function accionResultado(b, { goto, irIsla } = {}) {
   if (d.sqz || d.cqz) {
     if (typeof qrcode !== 'function') { toast('Cargando el generador de QR, intenta de nuevo'); return true; }
     const x = d.sqz ? itemFromPlan(...ids(d.sqz)) : itemCatalogo(d.cqz);
-    if (x) openZoom(x); else toast('No hay ID registrado para generar el QR');
+    if (x) openZoom(x); else toast('No hay ID verificado para generar el QR');
     return true;
   }
-  if (d.scl) { const o = state.cat[d.scl]; copy(listaTxt(o, Math.max(15, usados(o.L), largoCatalogo(o))), 'Lista copiada'); return true; }
+  if (d.scl) { const o = state.cat[d.scl], max = maxVerificado(o); if (max) copy(listaTxt(o, max), `Lista copiada hasta ${o.L}${max}`); else toast('No hay contenedores verificados'); return true; }
   return false;
 }
 

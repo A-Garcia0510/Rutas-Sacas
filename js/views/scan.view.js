@@ -1,7 +1,7 @@
 /* Panel de resultados del escáner de la cabecera */
 import { $, esc } from '../core/dom.js';
 import { bloque } from './resultados.view.js';
-import { contId, contName, usados } from '../models/islas.model.js';
+import { contId, contName } from '../models/islas.model.js';
 import { CONTINUAR } from '../models/config.model.js';
 import { islaTbl } from './components.js';
 
@@ -15,7 +15,7 @@ export const setLast = txt => { $('#scLast').innerHTML = 'Último: <b>' + esc(tx
 
 export function isla(o, n, extra) {
   setHtml(`<div class="hit"><b>${esc(contName(o, n))}</b> · ID <b>${contId(o, n)}</b>${o.fac ? ' · ' + esc(o.fac) : ''} ${extra || ''}
-    ${islaTbl(o, Math.max(n, usados(o.L)), n)}<div class="bt"><button data-scl="${esc(o.L)}">Copiar lista</button></div></div>`);
+    ${islaTbl(o, n)}<div class="bt"><button data-scl="${esc(o.L)}">Copiar lista</button></div></div>`);
 }
 
 /* coincidencias en el historial */

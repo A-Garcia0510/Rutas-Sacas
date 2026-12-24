@@ -1,7 +1,7 @@
 /* Datos de las etiquetas QR (qué texto lleva cada QR y qué se imprime) */
 import { state } from './state.js';
 import { serieNex, skId, diaNex, sacaCol, dcKeys, esNex } from './sacas.model.js';
-import { contId, contName, findById } from './islas.model.js';
+import { contId, contName, findById, maxVerificado, puedeQR, verificado } from './islas.model.js';
 import { parseQR } from './lector.model.js';
 import { num } from './config.model.js';
 import { DIAS, DEFAULT_FAC } from '../config/constants.js';
@@ -9,10 +9,12 @@ import { nf } from '../core/dom.js';
 
 export const qPayload = x => x.kind === 'custom' ? x.text : `{"container_id":${x.id},"facility_id":"${x.fac}","assignment":"${x.asg}"}`;
 
+/* ver: true = etiqueta real leída · false = ID calculado (cambia el diseño de la etiqueta) */
+/* solo hasta el último contenedor verificado de la isla (max) */
 export function itemsContenedor({ L, de, ha, fac }) {
-  const o = state.cat[L], a = Math.max(1, de | 0), b = Math.max(a, ha | 0), items = [];
-  if (o) for (let k = a; k <= Math.min(b, a + 199); k++) { const nm = contName(o, k); items.push({ kind: 'cont', id: contId(o, k), fac, asg: nm, label: nm }); }
-  return { items, o };
+  const o = state.cat[L], a = Math.max(1, de | 0), b = Math.max(a, ha | 0), items = [], max = o ? maxVerificado(o) : 0;
+  if (o) for (let k = a; k <= Math.min(b, a + 199, max); k++) { if (!puedeQR(o, k)) continue; const nm = contName(o, k); items.push({ kind: 'cont', id: contId(o, k), fac, asg: nm, label: nm, ver: verificado(o, k) }); }
+  return { items, o, max };
 }
 
 export function itemsNex({ de, cant, salto, fac }) {
@@ -44,7 +46,7 @@ export function itemsDc({ sel, fac }) {
 /* etiqueta de un contenedor o saca de la programación (para el zoom), con contexto de ruta */
 export function itemFromPlan(pi, ri, k, j) {
   const p = state.plan[pi], r = p.rutas[ri], c = r.cont[k], fac = (state.cat[p.L] && state.cat[p.L].fac) || DEFAULT_FAC;
-  if (j == null || isNaN(j)) return { kind: 'cont', id: c.id, fac, asg: c.n, label: c.n };
+  if (j == null || isNaN(j)) return !c.qr ? null : { kind: 'cont', id: c.id, fac, asg: c.n, label: c.n, ver: c.ver };
   const sc = c.sac[j];
   const x = sc.t === 'DC'
     ? { kind: 'dc', id: sc.id, fac, asg: 'DC' + sc.n, label: 'DC ' + sc.n, big: sc.n }
@@ -57,7 +59,7 @@ export function itemFromPlan(pi, ri, k, j) {
    ref: 'cont:G:5' | 'nex:10200' | 'dc:515' */
 export function itemCatalogo(ref) {
   const [t, a, b] = ref.split(':');
-  if (t === 'cont') { const o = state.cat[a]; if (!o) return null; const nm = contName(o, +b); return { kind: 'cont', id: contId(o, +b), fac: o.fac || DEFAULT_FAC, asg: nm, label: nm }; }
+  if (t === 'cont') { const o = state.cat[a]; if (!o || !puedeQR(o, +b)) return null; const nm = contName(o, +b); return { kind: 'cont', id: contId(o, +b), fac: o.fac || DEFAULT_FAC, asg: nm, label: nm, ver: verificado(o, +b) }; }
   if (t === 'nex') { const n = +a, rf = state.scat[serieNex(n)]; if (!rf) return null; return { kind: 'nex', id: skId(rf, n), fac: DEFAULT_FAC, asg: String(n), label: nf.format(n), big: nf.format(n), dia: diaNex(n) }; }
   if (t === 'dc') { const d = state.dcs[a]; if (!d) return null; return { kind: 'dc', id: d.id, fac: DEFAULT_FAC, asg: 'DC' + a, label: 'DC ' + a, big: a }; }
   return null;

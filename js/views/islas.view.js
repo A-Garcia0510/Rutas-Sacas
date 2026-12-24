@@ -1,7 +1,7 @@
 /* Vista "Islas": catálogo de islas con sus contenedores y la verificación de etiquetas reales */
 import { $, esc } from '../core/dom.js';
 import { state } from '../models/state.js';
-import { normL, largoCatalogo, estadoCont } from '../models/islas.model.js';
+import { normL, largoCatalogo, estadoCont, maxVerificado } from '../models/islas.model.js';
 import { activa, analizar, PASOS } from '../models/verificar.model.js';
 import { islaTbl } from './components.js';
 
@@ -19,8 +19,9 @@ function detalleIsla(o) {
   const tot = largoCatalogo(o), ok = vf.length - mal.length;
   const verTxt = vf.length
     ? `Verificados: <b>${ok}</b> de ${tot}${mal.length ? ` · <b class="vd">${mal.length} leído${mal.length === 1 ? '' : 's'} con otro ID</b> (${mal.map(n => esc(L + n)).join(', ')})` : ''}`
-    : 'Ningún contenedor verificado aún (todo es calculado)';
-  return `${partes.length ? `<div class="vchips">${partes.join('')}</div>` : ''}<small>${verTxt}</small>`;
+    : 'Ningún contenedor verificado aún: no se generan QR';
+  const max = maxVerificado(o), qrTxt = max ? ` · QR hasta <b>${esc(L + max)}</b>` : '';
+  return `${partes.length ? `<div class="vchips">${partes.join('')}</div>` : ''}<small>${verTxt}${qrTxt}</small>`;
 }
 
 export function render() {
@@ -31,7 +32,7 @@ export function render() {
     const verBtn = v && v.L === L ? '' : `<button data-cver="${esc(L)}">Verificar</button>`;
     return `<div class="ce"><div class="h"><div class="L">${esc(L)}</div><div><b>Isla ${esc(L)}</b><br><small>${esc(L)}1 = ${o.base} · salto ${o.step}${o.fac ? ' · ' + esc(o.fac) : ''}<br>Ref.: ${esc(o.ref)} = ${o.refId}</small></div></div>
     ${detalleIsla(o)}
-    <details><summary>Ver contenedores y QR</summary>${islaTbl(o, largoCatalogo(o), 0)}</details>
+    <details><summary>Ver contenedores y QR</summary>${islaTbl(o, 0)}</details>
     <div class="bt">${verBtn}<button data-genqr="cont:${esc(L)}">Generar etiquetas</button><button data-cl="${esc(L)}">Copiar lista</button><button data-cdel="${esc(L)}">Quitar</button></div></div>`;
   }).join('')
     + faltan.map(L => `<div class="ce miss"><div class="h"><div class="L">${esc(L)}</div><div><b>Isla ${esc(L)}</b><br><small>Falta: escanea o escribe una etiqueta de esta isla.</small></div></div></div>`).join('')
