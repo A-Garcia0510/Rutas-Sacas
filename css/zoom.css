@@ -21,4 +21,4 @@
 .zr button{min-height:58px;padding:4px 8px;display:grid;place-content:center;line-height:1.25}.zr b{font-size:16px}.zr small{font-size:13px;font-weight:600;opacity:.75}
 .zr button:disabled{opacity:.4;cursor:default}
 .zm.rango img{max-height:62vh}.zm.rango p{display:none}
-@media(max-width:700px){.zm.varios img{max-height:70vh}.zm.rango img{max-height:58vh}}
+@media(max-width:700px){.zm.varios img{max-height:70vh}.zm.rango img{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}}

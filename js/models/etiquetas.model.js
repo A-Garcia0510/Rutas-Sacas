@@ -40,7 +40,7 @@ export function itemsCustom({ raw, porLinea, titulo }) {
 /* rango para el handheld: dos QR de texto plano (solo el número), el primero y el último a imprimir */
 export function itemsRango({ de, ha }) {
   const ok = Number.isSafeInteger(de) && Number.isSafeInteger(ha) && de > 0 && ha >= de;
-  const qr = (t, n) => ({ kind: 'custom', text: String(n), title: `${t} ${n}`, label: `${t} ${n}`, rango: t });
+  const qr = (t, n) => ({ kind: 'custom', text: String(n), title: `${t} ${n}`, label: `${t} ${n}`, rango: t, de, ha, dia: esNex(n) ? diaNex(n) : '' });
   return { items: ok ? [qr('DESDE', de), qr('HASTA', ha)] : [], ok, cant: ok ? ha - de + 1 : 0 };
 }
 

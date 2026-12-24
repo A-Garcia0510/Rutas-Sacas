@@ -226,17 +226,63 @@ export function qCustom(x){
   g.fillText(line,W/2,ttl?y+6:y);
   return c;
 }
-/* rango del handheld (móvil): QR a todo el ancho con su margen blanco, y abajo DESDE/HASTA con el número */
-export function qRangoM(x){
-  const W=580,H=720,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-  g.fillStyle='#fff';g.beginPath();g.roundRect(0,0,W,H,36);g.fill();
-  qrOn(g,x.text,60,60,W-120);
-  pill(g,x.rango,W/2,570,60,x.rango==='DESDE'?'#176b34':'#141413','#fff','800 34px Inter, Arial, sans-serif','center');
-  g.fillStyle='#141413';g.textAlign='center';g.textBaseline='middle';fit(g,x.text,W-60,'800',100,40,'"Inter Tight", Arial, sans-serif');g.fillText(x.text,W/2,660);
+/* rango del handheld (PC y descarga): credencial con banda verde (DESDE) o negra (HASTA), orden de escaneo,
+   día de la serie, QR con marco, número grande y el rango completo abajo. Mide lo mismo que qCustom */
+export function qRango(x){
+  const W=680,H=860,ini=x.rango==='DESDE',col=ini?'#176b34':'#141413',c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.beginPath();g.roundRect(0,0,W,H,34);g.fill();
+  /* banda superior */
+  const bh=290;g.save();g.beginPath();g.roundRect(0,0,W,H,34);g.clip();
+  const gr=g.createLinearGradient(0,0,W,bh);gr.addColorStop(0,ini?'#1f8a45':'#3a3934');gr.addColorStop(1,ini?'#0f4a24':'#141413');g.fillStyle=gr;g.fillRect(0,0,W,bh);
+  g.fillStyle='rgba(255,255,255,.07)';g.beginPath();g.arc(W-70,40,170,0,7);g.fill();g.beginPath();g.arc(W-10,190,120,0,7);g.fill();
+  g.restore();
+  /* orden de escaneo, extremo del rango y día */
+  g.textBaseline='middle';g.fillStyle='rgba(255,255,255,.85)';g.font='800 21px Inter, Arial, sans-serif';sp(g,3);g.fillText(ini?'1 · ESCANEA PRIMERO':'2 · ESCANEA DESPUÉS',48,52);sp(g,0);
+  g.fillStyle='#fff';g.font='800 74px "Inter Tight", Arial, sans-serif';g.fillText(x.rango,45,116);
+  if(x.dia)pill(g,x.dia.toUpperCase(),W-46,112,46,DCOL[+x.text/10000|0]||'#555','#fff','800 22px Inter, Arial, sans-serif','right');
+  /* QR montado sobre la banda */
+  const ps=500,px=(W-ps)/2,py=172;
+  sombra(g,.22,32,12);g.fillStyle='#fff';g.beginPath();g.roundRect(px,py,ps,ps,28);g.fill();sinSombra(g);
+  qrOn(g,x.text,px+60,py+60,ps-120);
+  esquinas(g,px+20,py+20,ps-40,col,56,8);
+  /* número */
+  g.fillStyle='#141413';g.textAlign='center';g.textBaseline='middle';fit(g,x.text,W-120,'800',104,40,'"Inter Tight", Arial, sans-serif');g.fillText(x.text,W/2,728);g.textAlign='left';
+  /* rango completo */
+  const n=x.ha-x.de+1,by=782,b=54;g.fillStyle='#f5c400';g.beginPath();g.roundRect(40,by,W-80,b,16);g.fill();
+  g.fillStyle='#141413';fit(g,`${x.de} → ${x.ha}`,340,'800',27,14,'"Inter Tight", Arial, sans-serif');g.fillText(`${x.de} → ${x.ha}`,64,by+b/2+1);
+  g.textAlign='right';fit(g,`${n} etiqueta${n===1?'':'s'}`,190,'700',23,13);g.fillText(`${n} etiqueta${n===1?'':'s'}`,W-64,by+b/2+1);g.textAlign='left';
+  /* borde: recorta la etiqueta al imprimir sobre blanco */
+  g.strokeStyle=col;g.lineWidth=5;g.beginPath();g.roundRect(2.5,2.5,W-5,H-5,32);g.stroke();
   return c;
 }
-export const qView=x=>x.rango&&movil()?qRangoM(x):x.kind==='custom'?qCustom(x):movil()?(x.kind==='cont'?qContM(x):qSacaM(x)):x.kind==='cont'?qDraw(x):x.kind==='dc'?qTag(x):basePrecinto(qSticker(x));
-export const qPrint=x=>x.kind==='custom'?qCustom(x):x.kind==='cont'?qDraw(x):x.kind==='dc'?qStickerV(x):qSticker(x);
+/* rango del handheld (móvil): mismo estilo que qRango en vertical. El QR ocupa el 76 % del ancho:
+   si cambias el diseño, crece hacia abajo, no a costa del QR */
+export function qRangoM(x){
+  const W=580,H=860,ini=x.rango==='DESDE',col=ini?'#176b34':'#141413',tit='"Inter Tight", Arial, sans-serif',c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.beginPath();g.roundRect(0,0,W,H,36);g.clip();
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  /* banda: orden de escaneo y extremo del rango */
+  const bh=128,gr=g.createLinearGradient(0,0,W,bh);gr.addColorStop(0,ini?'#1f8a45':'#3a3934');gr.addColorStop(1,ini?'#0f4a24':'#141413');g.fillStyle=gr;g.fillRect(0,0,W,bh);
+  g.fillStyle='rgba(255,255,255,.08)';g.beginPath();g.arc(W-60,10,130,0,7);g.fill();
+  g.textBaseline='middle';g.textAlign='center';g.fillStyle='#fff';g.beginPath();g.arc(76,bh/2,36,0,7);g.fill();
+  g.fillStyle=col;g.font='800 46px '+tit;g.fillText(ini?'1':'2',76,bh/2+3);
+  g.textAlign='left';g.fillStyle='#fff';g.font='800 78px '+tit;g.fillText(x.rango,132,bh/2+5);
+  /* QR con marco de escaneo */
+  qrOn(g,x.text,60,178,W-120);
+  esquinas(g,28,146,W-56,col,60,9);
+  /* número */
+  g.fillStyle='#141413';g.textAlign='center';g.textBaseline='middle';fit(g,x.text,W-60,'800',104,40,tit);g.fillText(x.text,W/2,718);
+  /* día de la serie y rango completo */
+  const by=774,b=62,rg=`${x.de} → ${x.ha}`;let x0=24;
+  g.save();g.beginPath();g.roundRect(24,by,W-48,b,18);g.clip();g.fillStyle='#f5c400';g.fillRect(24,by,W-48,b);
+  if(x.dia){g.font='800 30px Inter, Arial, sans-serif';const d=x.dia.toUpperCase(),dw=g.measureText(d).width+40;g.fillStyle=DCOL[+x.text/10000|0]||'#555';g.fillRect(24,by,dw,b);g.fillStyle='#fff';g.fillText(d,24+dw/2,by+b/2+2);x0+=dw;}
+  g.restore();
+  g.fillStyle='#141413';fit(g,rg,W-24-x0-28,'800',38,16,tit);g.fillText(rg,(x0+W-24)/2,by+b/2+2);
+  g.strokeStyle=col;g.lineWidth=6;g.beginPath();g.roundRect(3,3,W-6,H-6,33);g.stroke();
+  return c;
+}
+export const qView=x=>x.rango?(movil()?qRangoM(x):qRango(x)):x.kind==='custom'?qCustom(x):movil()?(x.kind==='cont'?qContM(x):qSacaM(x)):x.kind==='cont'?qDraw(x):x.kind==='dc'?qTag(x):basePrecinto(qSticker(x));
+export const qPrint=x=>x.rango?qRango(x):x.kind==='custom'?qCustom(x):x.kind==='cont'?qDraw(x):x.kind==='dc'?qStickerV(x):qSticker(x);
 export function qrOn(g,txt,x0,y0,size){const q=qrcode(0,'M');q.addData(txt);q.make();const n=q.getModuleCount(),c=Math.floor(size/n),o=Math.floor((size-c*n)/2);g.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(x0+o+k*c,y0+o+r*c,c,c)}
 /* ficha completa estilo credencial (horizontal para NEX, vertical para DC) */
 export function qFicha(x,vert){

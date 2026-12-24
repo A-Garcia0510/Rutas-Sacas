@@ -54,3 +54,5 @@
   .qg[data-tipo=rng] .qi .stage{padding:0;background:#fff}
   .qg[data-tipo=rng] .rnav{order:-1}.rnav button{min-height:54px}
 }
+/* PC: en "Rango handheld" solo hay dos QR, así que se ven más grandes */
+@media(min-width:701px){.qg[data-tipo=rng] .qi canvas.tag{max-height:460px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.18))}}
