@@ -20,7 +20,7 @@ function catalogo(nombre, key, valido, id, save) {
 }
 
 /* claves de localStorage con datos (se conservan preferencias: densidad, último respaldo) */
-const DATOS_LOCALES = ['', 'cat', 'scat', 'dcs', 'hist', 'marcas'];
+const DATOS_LOCALES = ['', 'cat', 'scat', 'dcs', 'hist', 'marcas', 'leidas'];
 
 const errMsg = e => e && e.code === 'permission-denied' ? 'Sin permiso en la base' : 'Error de conexión';
 

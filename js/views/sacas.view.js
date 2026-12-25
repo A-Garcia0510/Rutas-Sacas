@@ -5,7 +5,7 @@ import { skId, dcKeys } from '../models/sacas.model.js';
 import { num } from '../models/config.model.js';
 import { DIAS, DCOL } from '../config/constants.js';
 import { activa, analizar, CADA } from '../models/verificar-sacas.model.js';
-import { copyBtn, catQrBtn, catTbl, estadoPill } from './components.js';
+import { copyBtn, catQrBtn, catTbl, estadoPill, masMenu } from './components.js';
 
 const signo = n => (n > 0 ? '+' : '') + n;
 const N = n => esc(nf.format(n));
@@ -37,7 +37,7 @@ export function renderVer() {
   if (malos && !cambios.length) res.push(`<li class="vd">Todo lo leído difiere igual (ID ${signo(filas.find(f => f.id != null).dif)}): revisa la referencia de la serie.</li>`);
   if (leidos && !malos) res.push(`<li class="vs">${leidos === 1 ? 'La saca leída coincide' : `Las ${leidos} sacas leídas coinciden`} con lo calculado</li>`);
   box.innerHTML = `<div class="ce ver">
-    <div class="h"><div class="L" style="background:${DCOL[b / 10000]}">${esc(v.serie.slice(3))}</div><div><b>Verificando NEX · ${esc(DIAS[b / 10000])}</b><br><small>Lee una saca de cada ${v.cada} para ver si hay algún cambio. Las lecturas se guardan solas y no modifican los IDs de la serie.</small></div></div>
+    <div class="h"><div class="L" style="background:${DCOL[b / 10000]};color:#fff">${esc(v.serie.slice(3))}</div><div><b>Verificando NEX · ${esc(DIAS[b / 10000])}</b><br><small>Lee una saca de cada ${v.cada} para ver si hay algún cambio. Las lecturas se guardan solas y no modifican los IDs de la serie.</small></div></div>
     <div class="vsig">${siguiente}</div>
     ${res.length ? `<ul class="vtr">${res.join('')}</ul>` : ''}
     <details open><summary>Detalle por saca</summary><div class="tsc"><table class="it cat"><thead><tr><th>N.º de saca</th><th>Calculado</th><th>Leído</th><th>Estado</th></tr></thead><tbody>${filas.map(f =>
@@ -56,12 +56,12 @@ export function render() {
   $('#skCat').innerHTML = series.map(x => {
     const o = state.scat[x.k], hoy = x.hoy ? ' <span class="md">HOY</span>' : '';
     if (!o) return `<div class="ce miss"><div class="h"><div class="L">${x.k.slice(3)}</div><div><b>${esc(x.t)}</b>${hoy}<br><small>Falta: registra una saca de esta serie.</small></div></div></div>`;
-    return `<div class="ce${x.hoy ? ' hoy' : ''}"><div class="h"><div class="L" style="background:${DCOL[x.b / 10000]}">${x.k.slice(3)}</div><div><b>${esc(x.t)}</b>${hoy}<br><small title="Cada n.º de saca suma ${num('sStep', 7)} al ID">${esc(nf.format(o.refNum))} = ID ${o.refId} · +${num('sStep', 7)} por saca</small></div>${pillSerie(o)}</div>
+    return `<div class="ce${x.hoy ? ' hoy' : ''}"><div class="h"><div class="L" style="background:${DCOL[x.b / 10000]};color:#fff">${x.k.slice(3)}</div><div><b>${esc(x.t)}</b>${hoy}<br><small title="Cada n.º de saca suma ${num('sStep', 7)} al ID">${esc(nf.format(o.refNum))} = ID ${o.refId} · +${num('sStep', 7)} por saca</small></div>${pillSerie(o)}</div>
     ${resumenLeido(o)}
     <details><summary>Ver primeras sacas y QR</summary>${catTbl('N.º de saca', Array.from({ length: 10 }, (_, k) => { const n = x.b + k * (o.nStep || nStep); return { n, label: nf.format(n), id: skId(o, n), ref: 'nex:' + n }; }))}</details>
-    <div class="bt">${enVer && enVer.serie === x.k ? '' : `<button data-skver="${x.k}">Verificar</button>`}<button data-genqr="nex:${x.b}">Generar etiquetas</button><button data-skdel="${x.k}">Quitar</button></div></div>`;
+    <div class="bt">${enVer && enVer.serie === x.k ? '' : `<button data-skver="${x.k}">Verificar</button>`}<button data-genqr="nex:${x.b}">Generar etiquetas</button>${masMenu(`<button data-skdel="${x.k}">Quitar</button>`, x.t)}</div></div>`;
   }).join('')
-    + `<div class="ce dcs" style="grid-column:1/-1"><div class="h"><div class="L" style="background:var(--red)">DC</div><div><b>Sacas DC registradas</b><br><small>Numeración del sistema antiguo: cada DC se registra por separado. Al cambiar una saca a DC en la programación eliges cuál va.</small></div></div>
+    + `<div class="ce dcs" style="grid-column:1/-1"><div class="h"><div class="L" style="background:var(--dcc)">DC</div><div><b>Sacas DC registradas</b><br><small>Numeración del sistema antiguo: cada DC se registra por separado. Al cambiar una saca a DC en la programación eliges cuál va.</small></div></div>
     <div class="dcl">${dcKeys().map(n => `<span class="dci"><b>DC ${esc(n)}</b> · ID ${copyBtn(String(state.dcs[n].id))}${catQrBtn('dc:' + n, 'DC ' + n)}<button data-dcdel="${esc(n)}" aria-label="Quitar DC ${esc(n)}">✕</button></span>`).join('') || '<small>Aún no hay DC registrados.</small>'}</div>${dcKeys().length ? '<div class="bt" style="margin-top:10px"><button data-genqr="dc">Generar etiquetas DC</button></div>' : ''}</div>`;
 }
 

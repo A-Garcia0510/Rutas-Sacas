@@ -2,6 +2,7 @@
    Eventos usados:
    - 'changed' (qué)   → algo del modelo cambió: 'isl' | 'cfg' | 'cat' | 'scat' | 'dcs' | 'progs' | 'all'
    - 'toast' (texto)   → mensaje breve al usuario
+   - 'pendiente' (pi, ri) → ir a la primera ruta sin asignar después de esa
    - 'sync' (texto, clase)  → estado de conexión con la base
    - 'saveState' (clave)    → estado de guardado de la programación */
 const handlers = new Map();

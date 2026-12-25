@@ -1,7 +1,7 @@
 .zm{position:fixed;inset:0;z-index:20;background:rgba(10,10,9,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;cursor:zoom-out}
 .zm img{max-width:min(96vw,1500px);max-height:86vh;width:auto;height:auto;border-radius:18px;padding:24px;background:radial-gradient(120% 90% at 30% 20%,#fbfaf5,#d9d6ca)}
 .zm p{color:#eee;margin:0;font:500 14px Inter,sans-serif;text-align:center;overflow-wrap:anywhere;max-width:96vw}
-.zmt{display:flex;background:#2a2925;border-radius:99px;padding:4px;gap:4px;cursor:default}.zmt button{min-height:38px;border:0;border-radius:99px;background:none;color:#ddd;padding:0 18px}.zmt button[aria-pressed=true]{background:var(--acc);color:#141413}.zmt .zok{margin-inline-start:8px;background:#3a3934;color:#fff}.zmt .zok.on{background:var(--ok);color:#fff}
+.zmt{display:flex;background:#2a2925;border-radius:99px;padding:4px;gap:4px;cursor:default}.zmt button{min-height:38px;border:0;border-radius:99px;background:none;color:#ddd;padding:0 18px}.zmt button[aria-pressed=true]{background:var(--acc);color:#141413}.zmt .zok{margin-inline-start:8px;background:#3a3934;color:#fff}.zmt .zok.on{background:var(--ok);color:var(--on)}
 .zm img.plain{background:#fff;padding:12px}
 .zx{position:absolute;top:14px;right:14px;width:48px;height:48px;padding:0;border-radius:50%;font-size:20px}
 @media(max-width:700px){
@@ -22,3 +22,10 @@
 .zr button:disabled{opacity:.4;cursor:default}
 .zm.rango img{max-height:62vh}.zm.rango p{display:none}
 @media(max-width:700px){.zm.varios img{max-height:70vh}.zm.rango img{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}}
+/* el QR cede alto para que la barra, las flechas y el texto queden siempre dentro de la pantalla */
+.zm>*{flex-shrink:0}.zm>img{flex-shrink:1;min-height:0;object-fit:contain}
+@media(min-width:701px){.zm:not(.rango) img{max-height:calc(100vh - 165px)}.zm.varios:not(.rango) img{max-height:calc(100vh - 230px)}}
+/* móvil: la barra deja libre la esquina de la ✕ */
+@media(max-width:700px){.zmt{align-self:flex-start;width:calc(100% - 58px);max-width:none}.zmt button{padding:0 8px}.zx{top:10px;right:10px}}
+@media(max-width:700px){.zm:has(.zmt:not([hidden])){justify-content:flex-start}}
+.zmt .zok.sure{background:var(--red);color:var(--on);white-space:normal}

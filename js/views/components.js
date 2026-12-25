@@ -24,6 +24,9 @@ export const copyBtn = v => `<button class="c" data-cp="${esc(v)}" title="Copiar
 export const catQrBtn = (ref, what, ok = true) =>
   `<button class="qz" data-cqz="${esc(ref)}"${ok ? '' : ' disabled'} title="${ok ? 'Ver QR de ' + esc(what) : 'ID no verificado: no hay QR'}" aria-label="Ver QR de ${esc(what)}">${QRI}</button>`;
 
+/* opción de borrar: en móvil queda dentro de un menú «⋯» para no tocarla sin querer; en PC se ve directo */
+export const masMenu = (boton, que) => `<span class="mas"><button class="mbt" data-mas="1" aria-expanded="false" aria-label="Más opciones de ${esc(que)}">⋯</button>${boton}</span>`;
+
 /* estado de una tarjeta del catálogo. tipo: ok | mal | par (a medias) | no */
 export const estadoPill = (tipo, txt) => `<span class="cst ${tipo}">${txt}</span>`;
 

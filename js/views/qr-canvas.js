@@ -3,7 +3,7 @@
    - qPrint: versión para imprimir/descargar
    - qFicha / qScanV: vistas ampliadas de una saca desde la programación */
 import { qPayload } from '../models/etiquetas.model.js';
-import { DIAS, DCOL, DCRED } from '../config/constants.js';
+import { DIAS, DCOL, DCGRIS } from '../config/constants.js';
 
 /* pantallas chicas (móvil): las vistas usan versiones verticales con el QR a todo el ancho.
    Las descargas/impresiones (qPrint) no cambian. */
@@ -94,7 +94,7 @@ export function qContM(x){
 
 /* saca NEX/DC (móvil): tarjeta blanca con banda del color de la serie, número grande, QR con marco de escaneo */
 export function qSacaM(x){
-  const t=x.ctx,dc=x.kind==='dc',col=(t&&t.col)||(dc?DCRED:(DCOL[+x.asg/10000|0]||'#0e6f68')),W=720,H=t?1290:1040,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const t=x.ctx,dc=x.kind==='dc',col=(t&&t.col)||(dc?DCGRIS:(DCOL[+x.asg/10000|0]||'#0e6f68')),W=720,H=t?1290:1040,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   g.fillStyle='#fff';g.beginPath();g.roundRect(0,0,W,H,40);g.fill();
   /* banda superior */
   const bh=300;g.save();g.beginPath();g.roundRect(0,0,W,H,40);g.clip();
@@ -139,7 +139,7 @@ export function qSticker(x){
   const tx=qx+sz+26,tw=W-tx-24,isDC=x.kind==='dc';
   g.fillStyle='#ddd';g.fillRect(tx-14,40,2,H-80);
   g.textBaseline='middle';
-  g.fillStyle=isDC?'#c8341f':'#0e6f68';g.beginPath();g.roundRect(tx,66,isDC?74:100,42,9);g.fill();
+  g.fillStyle=isDC?DCGRIS:'#0e6f68';g.beginPath();g.roundRect(tx,66,isDC?74:100,42,9);g.fill();
   g.fillStyle='#fff';g.font='700 26px "Inter Tight", Arial, sans-serif';g.fillText(isDC?'DC':'NEX',tx+13,88);
   g.fillStyle='#111';let fs=76;do{g.font=`700 ${fs}px "Inter Tight", Arial, sans-serif`;fs-=2}while(g.measureText(x.big).width>tw&&fs>30);
   g.fillText(x.big,tx-2,200);
@@ -158,7 +158,7 @@ export function qStickerV(x){
   const n=q.getModuleCount(),cell=Math.floor((W-90)/n),sz=cell*n,qx=(W-sz)/2,qy=40;
   g.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(qx+k*cell,qy+r*cell,cell,cell);
   g.textAlign='center';g.textBaseline='middle';
-  const by=qy+sz+30,bw=dc?104:136;g.fillStyle=dc?'#c8341f':'#0e6f68';g.beginPath();g.roundRect(W/2-bw/2,by,bw,50,10);g.fill();
+  const by=qy+sz+30,bw=dc?104:136;g.fillStyle=dc?DCGRIS:'#0e6f68';g.beginPath();g.roundRect(W/2-bw/2,by,bw,50,10);g.fill();
   g.fillStyle='#fff';g.font='700 32px "Inter Tight", Arial, sans-serif';g.fillText(dc?'DC':'NEX',W/2,by+26);
   g.fillStyle='#111';let fs=120;do{g.font=`700 ${fs}px "Inter Tight", Arial, sans-serif`;fs-=4}while(g.measureText(x.big).width>W-60&&fs>40);
   g.fillText(x.big,W/2,by+120);

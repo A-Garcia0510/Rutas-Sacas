@@ -1,27 +1,40 @@
 /* Vista "Islas": catálogo de islas con sus contenedores y la verificación de etiquetas reales */
-import { $, esc } from '../core/dom.js';
+import { $, $$, esc } from '../core/dom.js';
 import { state } from '../models/state.js';
 import { normL, largoCatalogo, estadoCont, maxVerificado } from '../models/islas.model.js';
 import { activa, analizar, PASOS } from '../models/verificar.model.js';
-import { islaTbl, estadoPill } from './components.js';
+import { islaTbl, estadoPill, masMenu } from './components.js';
 
 const SCAN_PH = 'Escanea el QR y la isla se guarda sola';
 const signo = n => (n > 0 ? '+' : '') + n;
 const NOMBRE_PASO = { 5: 'de 5 en 5', 10: 'de 10 en 10', 1: 'completa (todos)' };
 
-/* resumen de lo confirmado a mano y de lo verificado en una isla */
+/* tramos y excepciones: una sola fila plegada, igual de alta en todas las islas; la lista se abre al tocarla */
+function tramosIsla(o, abierto) {
+  const L = o.L, tr = o.tramos || [], exc = Object.keys(o.ovr || {}).sort((a, b) => a - b), cta = [];
+  if (!tr.length && !exc.length) return '<div class="ctr0">Sin tramos: numeración seguida</div>';
+  if (tr.length) cta.push(`${tr.length} tramo${tr.length === 1 ? '' : 's'}`);
+  if (exc.length) cta.push(`${exc.length} excepci${exc.length === 1 ? 'ón' : 'ones'}`);
+  const items = [
+    ...tr.map((t, i) => {
+      const sig = tr[i + 1], txt = sig ? rango(L, t.n, sig.n - 1) : `${L}${t.n} en adelante`;
+      return `<li><span><b>${esc(txt)}</b><small>${t.id}</small></span><button data-ctra="${esc(L)}:${t.n}" aria-label="Quitar tramo desde ${esc(L + t.n)}">✕</button></li>`;
+    }),
+    ...exc.map(n => `<li><span><b>Solo ${esc(L + n)}</b><small>${o.ovr[n]}</small></span><button data-cexc="${esc(L)}:${esc(n)}" aria-label="Quitar excepción ${esc(L + n)}">✕</button></li>`),
+  ].join('');
+  return `<details class="ctr"${abierto ? ' open' : ''}><summary>${cta.join(' · ')}</summary><ul class="trl">${items}</ul></details>`;
+}
+
+/* avance de lo verificado en una isla */
 function detalleIsla(o) {
-  const L = o.L, partes = [];
-  for (const t of o.tramos || []) partes.push(`<span class="vchip tr">Tramo desde <b>${esc(L + t.n)}</b> = ${t.id}<button data-ctra="${esc(L)}:${t.n}" aria-label="Quitar tramo desde ${esc(L + t.n)}">✕</button></span>`);
-  for (const n of Object.keys(o.ovr || {}).sort((a, b) => a - b))
-    partes.push(`<span class="vchip ex">Solo <b>${esc(L + n)}</b> = ${o.ovr[n]}<button data-cexc="${esc(L)}:${esc(n)}" aria-label="Quitar excepción ${esc(L + n)}">✕</button></span>`);
+  const L = o.L;
   const vf = Object.keys(o.vf || {}).map(Number), mal = vf.filter(n => estadoCont(o, n).ver === 'mal');
   const tot = largoCatalogo(o), ok = vf.length - mal.length;
   const verTxt = vf.length
     ? `<span class="cbar" aria-hidden="true"><i style="width:${Math.round(ok / tot * 100)}%"></i></span>Verificados: <b>${ok}</b> de ${tot}${mal.length ? ` · <b class="vd">${mal.length} leído${mal.length === 1 ? '' : 's'} con otro ID</b> (${mal.map(n => esc(L + n)).join(', ')})` : ''}`
-    : 'Ningún contenedor verificado aún: no se generan QR';
+    : 'Sin verificados: aún no se generan QR';
   const max = maxVerificado(o), qrTxt = max ? ` · QR hasta <b>${esc(L + max)}</b>` : '';
-  return `${partes.length ? `<div class="vchips">${partes.join('')}</div>` : ''}<small>${verTxt}${qrTxt}</small>`;
+  return `<small>${verTxt}${qrTxt}</small>`;
 }
 
 function pillIsla(o) {
@@ -37,13 +50,16 @@ export function render() {
   /* índice de letras (móvil): salta directo a la isla */
   const letras = [...new Set([...Object.keys(cat).sort(), ...faltan])];
   $('#catIdx').innerHTML = letras.length > 3 ? letras.map(L => `<button data-irisla="${esc(L)}"${cat[L] ? '' : ' class="miss"'} aria-label="Ir a la isla ${esc(L)}">${esc(L)}</button>`).join('') : '';
+  /* al quitar un tramo la lista se redibuja: las que estaban abiertas siguen abiertas */
+  const abiertas = new Set($$('#cat details.ctr[open]').map(d => d.closest('[data-isla]').dataset.isla));
   $('#cat').innerHTML = Object.keys(cat).sort().map(L => {
     const o = cat[L];
     const verBtn = v && v.L === L ? '' : `<button data-cver="${esc(L)}">Verificar</button>`;
     return `<div class="ce" data-isla="${esc(L)}"><div class="h"><div class="L">${esc(L)}</div><div><b>Isla ${esc(L)}</b><br><small>${esc(L)}1 = ${o.base} · salto ${o.step}${o.fac ? ' · ' + esc(o.fac) : ''}${String(o.ref).startsWith(L + '1_') ? '' : `<br>Ref.: ${esc(o.ref)} = ${o.refId}`}</small></div>${pillIsla(o)}</div>
     ${detalleIsla(o)}
+    ${tramosIsla(o, abiertas.has(L))}
     <details><summary>Ver contenedores y QR</summary>${islaTbl(o, 0)}</details>
-    <div class="bt">${verBtn}<button data-genqr="cont:${esc(L)}">Generar etiquetas</button><button data-cl="${esc(L)}">Copiar lista</button><button data-cdel="${esc(L)}">Quitar</button></div></div>`;
+    <div class="bt">${verBtn}<button data-genqr="cont:${esc(L)}">Generar etiquetas</button><button data-cl="${esc(L)}">Copiar lista</button>${masMenu(`<button data-cdel="${esc(L)}">Quitar</button>`, 'la isla ' + L)}</div></div>`;
   }).join('')
     + faltan.map(L => `<div class="ce miss" data-isla="${esc(L)}"><div class="h"><div class="L">${esc(L)}</div><div><b>Isla ${esc(L)}</b><br><small>Falta: escanea o escribe una etiqueta de esta isla.</small></div></div></div>`).join('')
     || '<p class="next">Aún no hay islas en el catálogo.</p>';

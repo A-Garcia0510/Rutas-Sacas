@@ -1,9 +1,9 @@
 /* Controlador de "Ajustes": numeración, respaldo y limpieza de datos */
-import { $, copy, toast, confirmClick } from '../core/dom.js';
+import { $, copy, toast, confirmClick, ofrecerDeshacer } from '../core/dom.js';
 import { stamp } from '../core/fechas.js';
 import { CFG_FIELDS } from '../config/constants.js';
 import { setField, reset, saveCfg } from '../models/config.model.js';
-import { buildBackup, parseBackup, applyBackup, marcarRespaldo, deleteRecord } from '../models/backup.model.js';
+import { buildBackup, parseBackup, applyBackup, marcarRespaldo, posponerAviso, deleteRecord, conDeshacer } from '../models/backup.model.js';
 import { saveFile } from '../services/files.js';
 import * as ajustesView from '../views/ajustes.view.js';
 
@@ -11,7 +11,7 @@ let pendiente = null;
 
 async function descargarRespaldo() {
   const txt = JSON.stringify(buildBackup(), null, 2), name = `Respaldo Rutas y Sacas ${stamp()}.json`;
-  if (await saveFile(name, txt, 'application/json')) { marcarRespaldo(); ajustesView.renderDatos(); toast('Respaldo descargado'); }
+  if (await saveFile(name, txt, 'application/json')) { marcarRespaldo(); ajustesView.renderDatos(); ajustesView.renderAvisoRespaldo(); toast('Respaldo descargado'); }
   else copy(txt, 'No se pudo descargar: respaldo copiado al portapapeles');
 }
 
@@ -37,8 +37,9 @@ async function confirmarRespaldo(e) {
 async function quitarRegistro(e) {
   const b = e.target.closest('[data-dd]'); if (!b) return;
   if (!confirmClick(b, '¿Seguro? Quitar', 4000, x => { x.textContent = 'Quitar'; x.classList.remove('pri'); })) { b.classList.add('pri'); return; }
-  if (!await deleteRecord(b.dataset.dd)) toast('No se pudo borrar en la base');
-  else toast('Quitado');
+  let borrado; const un = conDeshacer(b.dataset.dd, () => { borrado = deleteRecord(b.dataset.dd); });
+  ofrecerDeshacer(`${b.closest('.r').querySelector('b').textContent} quitado`, un);
+  if (!await borrado) toast('No se pudo borrar en la base');
 }
 
 export function init() {
@@ -49,6 +50,8 @@ export function init() {
   });
   $('#reset').addEventListener('click', () => { reset(); saveCfg(true); });
   $('#bkDl').addEventListener('click', descargarRespaldo);
+  $('#bkAvDl').addEventListener('click', descargarRespaldo);
+  $('#bkAvNo').addEventListener('click', () => { posponerAviso(); ajustesView.renderAvisoRespaldo(); });
   $('#bkUp').addEventListener('change', leerRespaldo);
   $('#bkMsg').addEventListener('click', confirmarRespaldo);
   $('#dbList').addEventListener('click', quitarRegistro);

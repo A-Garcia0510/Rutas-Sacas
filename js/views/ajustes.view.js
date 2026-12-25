@@ -1,8 +1,8 @@
 /* Vista "Ajustes": numeración, respaldo y datos guardados */
 import { $, esc, nf, plural } from '../core/dom.js';
 import { state } from '../models/state.js';
-import { CFG_FIELDS, DIAS } from '../config/constants.js';
-import { ultimoRespaldo } from '../models/backup.model.js';
+import { CFG_FIELDS, DIAS, DIAS_RESPALDO } from '../config/constants.js';
+import { ultimoRespaldo, avisoPospuesto } from '../models/backup.model.js';
 import { online } from '../services/remote.js';
 
 /* copia la numeración del modelo a los campos (sin tocar el que se está editando) */
@@ -23,6 +23,14 @@ export function renderDatos() {
     `<h3>Islas</h3>` + (Object.values(state.cat).sort((a, b) => a.L < b.L ? -1 : 1).map(o => row('islas/' + o.L, 'Isla ' + o.L, `${o.ref} = ${o.refId} · ${o.L}1 = ${o.base}`)).join('') || '<small class="next">Ninguna</small>')
     + `<h3>Series NEX</h3>` + (Object.values(state.scat).map(o => row('sacas/' + o.serie, 'NEX ' + (DIAS[o.refNum / 10000 | 0] || ''), `n.º ${nf.format(o.refNum)} = ID ${o.refId}`)).join('') || '<small class="next">Ninguna</small>')
     + `<h3>DC</h3>` + (Object.values(state.dcs).sort((a, b) => a.num - b.num).map(o => row('dcs/' + o.num, 'DC ' + o.num, 'ID ' + o.id)).join('') || '<small class="next">Ninguno</small>');
+}
+
+/* recordatorio en Programación: solo si hay catálogos que perder y el último respaldo es viejo (o no existe) */
+export function renderAvisoRespaldo() {
+  const lb = ultimoRespaldo(), dd = Math.floor((Date.now() - lb) / 864e5), box = $('#bkAv');
+  const datos = Object.keys(state.cat).length + Object.keys(state.scat).length + Object.keys(state.dcs).length;
+  box.hidden = !datos || avisoPospuesto() || (lb > 0 && dd < DIAS_RESPALDO);
+  if (!box.hidden) $('#bkAvT').textContent = lb ? `Hace ${dd} días que no descargas un respaldo.` : 'Aún no has descargado un respaldo en este navegador.';
 }
 
 export const setBackupMsg = html => { $('#bkMsg').innerHTML = html; };

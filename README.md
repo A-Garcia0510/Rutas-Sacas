@@ -41,6 +41,7 @@ js/
   services/             Integraciones externas
     remote.js           Base de datos remota (hoy: la de Claude; en Pages queda desactivada)
     files.js            Descargas
+    camara.js           Lectura de QR con la cámara del celular
   models/               Estado y reglas de negocio. No tocan el DOM.
     state.js            Estado central + persistencia local
     programacion.model.js  Cálculo de la planilla y edición de rutas/sacas
@@ -52,6 +53,7 @@ js/
     historial.model.js  Historial e índice de búsqueda
     backup.model.js     Respaldo y restauración
     export.model.js     Exportación a texto tabulado
+    lecturas.model.js   Sacas ya escaneadas hoy (avance y marcado automático de rutas)
     marks.model.js      Marcas de "copiado / asignado"
   views/                Generan HTML o canvas a partir del estado
     *.view.js           Una por sección

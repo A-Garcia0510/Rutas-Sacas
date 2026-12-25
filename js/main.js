@@ -19,12 +19,13 @@ import * as sacas from './controllers/sacas.controller.js';
 import * as scan from './controllers/scan.controller.js';
 import * as qr from './controllers/qr.controller.js';
 import * as zoom from './controllers/zoom.controller.js';
+import * as camara from './controllers/camara.controller.js';
 import * as historial from './controllers/historial.controller.js';
 import * as ajustes from './controllers/ajustes.controller.js';
 import * as sync from './controllers/sync.controller.js';
 
 render.init();
-[shared, programar, planilla, islas, sacas, scan, qr, zoom, historial, ajustes].forEach(c => c.init());
+[shared, programar, planilla, islas, sacas, scan, qr, zoom, camara, historial, ajustes].forEach(c => c.init());
 
 /* si el día guardado no es de hoy, la programación parte en el día de la semana actual */
 if (state.cfg.diaF !== hoy()) setDia(diaSemana());

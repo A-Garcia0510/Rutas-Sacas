@@ -3,15 +3,15 @@
 .pi{margin-bottom:28px}
 #plSec.cap{width:1240px;padding:28px 32px;background:var(--bg)}#plSec.cap #plB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}#plSec.cap .pi{margin:0}#plSec.cap .pi>h2 small{display:none}#plSec.cap .prs{grid-template-columns:minmax(0,1fr)}
 .pi>h2{display:flex;align-items:center;gap:12px;font-size:26px;margin-bottom:12px;padding-bottom:10px;border-bottom:3px solid var(--pur)}
-.pi>h2 span{width:48px;height:48px;border-radius:10px;background:var(--pur);color:#fff;display:grid;place-items:center;font-size:26px}
+.pi>h2 span{width:48px;height:48px;border-radius:10px;background:var(--pur);color:var(--on);display:grid;place-items:center;font-size:26px}
 .pi>h2 small{font:500 16px Inter,sans-serif;color:var(--mute);margin-inline-start:auto}
-.prs{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:14px}
-@media(max-width:600px){.prs{grid-template-columns:minmax(0,1fr)}}
-.pr{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;border-top:5px solid var(--acc)}
+.prs{display:grid;grid-template-columns:repeat(auto-fill,minmax(490px,1fr));gap:14px}
+@media(max-width:700px){.prs{grid-template-columns:minmax(0,1fr)}}
+.pr{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;border-top:5px solid var(--acc)}
 .pr.ok{border-top-color:var(--ok)}
 .pr header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);color:var(--ink);padding:12px 16px 8px}
 .pr header h3{font-size:20px}.pr header .rg{color:var(--mute);font-size:15px;margin-inline-end:auto}
-.okp{font:700 12px Inter,sans-serif;border-radius:99px;padding:3px 10px;background:var(--ok);color:#fff}.okp.pe{background:light-dark(#fff3c4,#3a3212);color:light-dark(#7a5b00,#f5c400)}
+.okp{font:700 12px Inter,sans-serif;border-radius:99px;padding:3px 10px;background:var(--ok);color:var(--on)}.okp.pe{background:light-dark(#fff3c4,#3a3212);color:light-dark(#7a5b00,#f5c400)}
 .pr .mad{display:flex;align-items:center;gap:8px;margin:0 16px 10px;padding:6px 12px;border-radius:8px;background:light-dark(#fff8d6,#2a2613);font-weight:600;font-size:14px}.pr .mad b{font-family:"Inter Tight",sans-serif}
 .pr .gt{display:grid;grid-template-columns:130px repeat(3,minmax(0,1fr)) 34px;column-gap:10px;align-items:center}
 .pr .gh{padding:6px 16px;font:700 11px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;border-top:1px solid var(--line);background:var(--panel)}
@@ -22,7 +22,7 @@
 .pr .gr .em{color:light-dark(#c9c6bc,#44433d)}
 .pr .sl{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums}
 .pr .sl i{font:800 10px Inter,sans-serif;font-style:normal;color:#fff;border-radius:4px;padding:2px 5px}
-.pr footer{padding:10px 16px;border-top:2px solid var(--line);font-weight:700;display:flex;justify-content:space-between;gap:10px;color:var(--mute)}.pr footer b{color:var(--ink)}
+.pr footer{margin-top:auto;padding:10px 16px;border-top:2px solid var(--line);font-weight:700;display:flex;justify-content:space-between;gap:10px;color:var(--mute)}.pr footer b{color:var(--ink)}
 /* móvil: contenedor y # arriba, las 3 sacas en la fila de abajo (la imagen descargada, .cap, no cambia) */
 @media(max-width:600px){
   #plSec:not(.cap) .pr .gt{grid-template-columns:repeat(3,minmax(0,1fr)) 28px;row-gap:4px;column-gap:6px;padding-inline:12px}
@@ -30,6 +30,8 @@
   #plSec:not(.cap) .pr .gt>:last-child{grid-column:4;grid-row:1}
   #plSec:not(.cap) .pr .gh>:nth-child(n+2):nth-child(-n+4){display:none}
   #plSec:not(.cap) .pr .sl{font-size:14px;gap:4px}
+  #plSec:not(.cap) .plt{grid-template-columns:repeat(6,minmax(0,1fr))}#plSec:not(.cap) .plt div{grid-column:span 2;padding:10px}#plSec:not(.cap) .plt small{font-size:13px}#plSec:not(.cap) .plt div:nth-child(-n+2){grid-column:span 3}
   #plSec:not(.cap) .pi>h2{flex-wrap:wrap}
   #plSec:not(.cap) .pi>h2 small{margin-inline-start:0;flex-basis:100%;font-size:14px}
 }
+@media(max-width:360px){#plSec:not(.cap) .pr .sl{font-size:13px;gap:3px}#plSec:not(.cap) .pr .sl i{padding:2px 3px}}

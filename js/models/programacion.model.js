@@ -187,13 +187,65 @@ const ruta = (pi, ri) => state.isl[pi].r[ri];
 const changed = () => { store(); emit('changed', 'isl'); };
 
 export function addIsla(L) { state.isl.push({ l: L, r: [R(1, 0, 0)] }); changed(); return state.isl.length - 1; }
-export function removeIsla(pi) { state.isl.splice(pi, 1); changed(); }
+/* las acciones que borran algo devuelven una función que lo repone (true si se pudo) sin tocar lo demás.
+   La isla se busca de nuevo al deshacer: entretanto pudo moverse o llegar una versión nueva de la base */
+const clon = x => JSON.parse(JSON.stringify(x));
+const buscarIsla = (pi, l) => state.isl[pi] && state.isl[pi].l === l ? state.isl[pi] : state.isl.find(i => i.l === l);
+export function removeIsla(pi) {
+  const [i] = state.isl.splice(pi, 1); changed();
+  return () => {
+    if (state.isl.some(x => normL(x.l) === normL(i.l))) return false;
+    state.isl.splice(Math.min(pi, state.isl.length), 0, i); changed(); return true;
+  };
+}
 export function renameIsla(pi, l) { state.isl[pi].l = normL(l) || state.isl[pi].l; changed(); }
 export function addRuta(pi) { state.isl[pi].r.push(R(1, 0, 0)); changed(); }
-export function removeRuta(pi, ri) { state.isl[pi].r.splice(ri, 1); changed(); }
-export function stepCont(pi, ri, d) { const r = ruta(pi, ri); r.c = Math.max(0, (+r.c || 0) + d); changed(); }
+export function removeRuta(pi, ri) {
+  const l = state.isl[pi].l, [r] = state.isl[pi].r.splice(ri, 1); changed();
+  return () => {
+    const i = buscarIsla(pi, l); if (!i) return false;
+    i.r.splice(Math.min(ri, i.r.length), 0, r); changed(); return true;
+  };
+}
+/* si el contenedor que se quita tenía sacas, devuelve cómo reponerlo; si no, null */
+export function stepCont(pi, ri, d) {
+  const l = state.isl[pi].l, r = ruta(pi, ri), c = +r.c || 0; slots(r);
+  const sac = d < 0 && c ? [...r.body[c - 1]] : [];
+  r.c = Math.max(0, c + d); changed();
+  if (!sac.length) return null;
+  return () => {
+    const i = buscarIsla(pi, l), x = i && i.r[ri]; if (!x || +x.c !== c - 1) return false;
+    x.c = c; slots(x); x.body[c - 1] = sac; slots(x); recount(x); changed(); return true;
+  };
+}
 export function toggleMadre(pi, ri) { const r = ruta(pi, ri); r.mv = !r.mv; changed(); }
 export function toggleOk(pi, ri) { const r = ruta(pi, ri); r.ok = !r.ok; changed(); return r.ok; }
+/* marca la ruta como asignada (sin alternar) y devuelve cómo deshacerlo */
+export function marcarOk(pi, ri) {
+  const l = state.isl[pi].l; ruta(pi, ri).ok = true; changed();
+  return () => {
+    const i = buscarIsla(pi, l), r = i && i.r[ri]; if (!r || !r.ok) return false;
+    r.ok = false; changed(); return true;
+  };
+}
+export const quedanPendientes = () => state.isl.some(i => i.r.some(r => !r.ok));
+/* primera ruta sin asignar después de (pi, ri); al llegar al final vuelve al principio. null si no queda ninguna */
+export function pendienteTras(pi, ri) {
+  const xs = state.isl.flatMap((i, a) => i.r.map((r, b) => ({ pi: a, ri: b, ok: r.ok }))).filter(x => !x.ok);
+  return xs.find(x => x.pi > pi || (x.pi === pi && x.ri > ri)) || xs[0] || null;
+}
+
+/* qué no cuadra en una ruta del plan: 'Falta 1 NEX y sobran 2 DC', 'Sin sacas' o '' si está bien */
+export function descuadre(r) {
+  if (!(r.nN + r.nD)) return 'Sin sacas';
+  const una = (a, t, l) => {
+    if (t == null || t === '' || a === +t) return '';
+    const n = Math.abs(a - t), v = a < +t ? 'falta' : 'sobra';
+    return `${v}${n === 1 ? '' : 'n'} ${n} ${l}`;
+  };
+  const s = [una(r.nN, r.tn, 'NEX'), una(r.nD, r.td, 'DC')].filter(Boolean).join(' y ');
+  return s && s[0].toUpperCase() + s.slice(1);
+}
 export const isOk = (pi, ri) => !!(state.isl[pi] && state.isl[pi].r[ri] && state.isl[pi].r[ri].ok);
 
 /* campos numéricos del encabezado de ruta: ini (desde), tn (NEX), td (DC). Devuelve aviso si se corrigió. */
@@ -210,13 +262,35 @@ export function setRutaField(pi, ri, f, raw) {
 }
 
 export function addSaca(pi, ri, k, tipo) { const r = ruta(pi, ri), t = slots(r)[k]; if (t.length < MAX_SACAS) t.push(tipo); recount(r); changed(); }
-export function removeSaca(pi, ri, k, j) { const r = ruta(pi, ri); slots(r)[k].splice(j, 1); recount(r); changed(); }
+export function removeSaca(pi, ri, k, j) {
+  const l = state.isl[pi].l, r = ruta(pi, ri), [t] = slots(r)[k].splice(j, 1); recount(r); changed();
+  return () => {
+    const i = buscarIsla(pi, l), x = i && i.r[ri], s = x && slots(x)[k];
+    if (!s || s.length >= MAX_SACAS) return false;
+    s.splice(Math.min(j, s.length), 0, t); recount(x); changed(); return true;
+  };
+}
 export function toggleTipo(pi, ri, k, j) { const r = ruta(pi, ri), t = slots(r)[k]; t[j] = isD(t[j]) ? 'N' : 'D'; recount(r); changed(); }
 export function setDc(pi, ri, k, j, n) { const r = ruta(pi, ri); slots(r)[k][j] = 'D:' + n; changed(); }
 
 export function vaciarSacas() {
+  const antes = state.isl.map(i => ({ l: i.l, r: i.r.map(r => clon(slots(r))) }));
   state.isl.forEach(i => i.r.forEach(r => { slots(r).forEach(t => t.length = 0); recount(r); }));
   changed();
+  /* solo se repone lo que sigue vacío: lo agregado después de vaciar no se pisa */
+  return () => {
+    let n = 0;
+    antes.forEach((a, pi) => {
+      const i = buscarIsla(pi, a.l); if (!i) return;
+      a.r.forEach((sl, ri) => {
+        const r = i.r[ri]; if (!r) return;
+        slots(r).forEach((t, k) => { if (!t.length && sl[k] && sl[k].length) { t.push(...sl[k]); n++; } });
+        recount(r);
+      });
+    });
+    if (n) changed();
+    return n > 0;
+  };
 }
 
 /* abre una programación del historial (o la usa como base para hoy) */

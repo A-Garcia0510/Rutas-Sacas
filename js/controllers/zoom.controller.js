@@ -1,6 +1,7 @@
 /* Controlador del modal de vista ampliada */
-import { $, toast } from '../core/dom.js';
-import { toggleOk, isOk } from '../models/programacion.model.js';
+import { $ } from '../core/dom.js';
+import { isOk } from '../models/programacion.model.js';
+import { alternarOk } from './marcar.controller.js';
 import * as zoomView from '../views/zoom.view.js';
 
 let item = null, mode = 'scan', lista = [], rango = null;
@@ -68,10 +69,10 @@ export function init() {
   });
   $('#zmTools').addEventListener('click', e => {
     if (e.target.closest('#zmOk') && item && item.ctx) {
-      const { pi, ri, ruta, isla } = item.ctx;
-      const ok = toggleOk(pi, ri); [item, ...lista].forEach(x => { if (x.ctx) x.ctx.ok = ok; });
+      const { pi, ri } = item.ctx, ok = alternarOk(pi, ri, $('#zmOk'), render, false);
+      if (ok === null) return;
+      [item, ...lista].forEach(x => { if (x.ctx) x.ctx.ok = ok; });
       render();
-      toast(ok ? 'Ruta ' + ruta + ' de ' + isla + ' marcada como asignada' : 'Ruta desmarcada');
       return;
     }
     const b = e.target.closest('[data-zmm]'); if (!b) return;

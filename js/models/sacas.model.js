@@ -1,7 +1,7 @@
 /* Sacas: series NEX (un ID de referencia por día) y DC registrados uno a uno */
 import { state, persist } from './state.js';
 import { num } from './config.model.js';
-import { DIAS, DCOL, DCRED, NEX_MIN, NEX_MAX } from '../config/constants.js';
+import { DIAS, DCOL, DCGRIS, NEX_MIN, NEX_MAX } from '../config/constants.js';
 import { emit } from '../core/bus.js';
 import * as remote from '../services/remote.js';
 
@@ -10,7 +10,7 @@ export const isD = x => String(x)[0] === 'D';
 export const serieNex = n => 'NEX' + Math.floor(n / 10000);
 export const diaNex = n => DIAS[+n / 10000 | 0] || '';
 export const esNex = n => n >= NEX_MIN && n < NEX_MAX;
-export const sacaCol = sc => sc.t === 'DC' ? DCRED : DCOL[+sc.n / 10000 | 0] || '#555';
+export const sacaCol = sc => sc.t === 'DC' ? DCGRIS : DCOL[+sc.n / 10000 | 0] || '#555';
 export const sacaTag = sc => sc.t === 'DC' ? 'DC' : 'NEX';
 
 /* cada n.º de saca (10.000, 10.001…) suma sStep al ID: 10.000=1 → 10.001=8 → 10.100=701 */

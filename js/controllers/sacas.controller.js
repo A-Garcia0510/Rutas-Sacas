@@ -1,8 +1,9 @@
 /* Controlador de "Sacas": escaneo, alta manual y catálogo */
-import { $, esc, nf, toast, confirmClick } from '../core/dom.js';
+import { $, esc, nf, toast, confirmClick, ofrecerDeshacer } from '../core/dom.js';
 import { parseQR, skParse, registerQR } from '../models/lector.model.js';
 import { deleteDc, deleteSerie, esNex, skId, serieNex } from '../models/sacas.model.js';
 import * as verif from '../models/verificar-sacas.model.js';
+import { conDeshacer } from '../models/backup.model.js';
 import { state } from '../models/state.js';
 import { regHtml } from '../views/lector.view.js';
 import * as sacasView from '../views/sacas.view.js';
@@ -66,10 +67,11 @@ export function init() {
     if (accionResultado(b)) return;
     if (b.dataset.genqr) return abrirGenerador(b.dataset.genqr);
     if (b.dataset.skver) { verif.iniciar(b.dataset.skver); sacasView.setMsg(''); $('#skScan').focus(); return; }
-    if (b.dataset.dcdel) return deleteDc(b.dataset.dcdel);
+    if (b.dataset.dcdel) { const n = b.dataset.dcdel; return ofrecerDeshacer(`DC ${n} quitado`, conDeshacer('dcs/' + n, () => deleteDc(n))); }
     if (b.dataset.skdel) {
       if (!confirmClick(b, '¿Seguro? Quitar', 4000, x => { x.textContent = 'Quitar'; x.classList.remove('sure'); })) { b.classList.add('sure'); return; }
-      deleteSerie(b.dataset.skdel);
+      const k = b.dataset.skdel;
+      ofrecerDeshacer(`Serie ${k} quitada`, conDeshacer('sacas/' + k, () => deleteSerie(k)));
     }
   });
 }

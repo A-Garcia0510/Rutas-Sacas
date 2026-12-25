@@ -8,16 +8,16 @@
 <meta name="claude:search" content="Asignación de rutas y sacas. Incluye una planilla resumida por isla, ruta y contenedor. Programación diaria de islas de sacas: se ingresa cada isla con su cantidad de contenedores, sacas y DC, y la herramienta asigna IDs correlativos (por ejemplo de 7 en 7) a cada contenedor y saca, continuando desde la última programación. Cada valor, isla o tabla completa se copia con un clic para pegarlo en otro sistema. Estilo sala de control en gris acero con acentos morado y rojo, similar a una planilla de despacho o etiquetado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=8">
-<link rel="stylesheet" href="css/header.css?v=10">
-<link rel="stylesheet" href="css/programar.css?v=10">
-<link rel="stylesheet" href="css/rutas.css?v=9">
-<link rel="stylesheet" href="css/catalogos.css?v=13">
-<link rel="stylesheet" href="css/planilla.css?v=8">
-<link rel="stylesheet" href="css/historial.css?v=8">
-<link rel="stylesheet" href="css/qr.css?v=12">
-<link rel="stylesheet" href="css/zoom.css?v=11">
-<link rel="stylesheet" href="css/ajustes.css?v=8">
+<link rel="stylesheet" href="css/base.css?v=10">
+<link rel="stylesheet" href="css/header.css?v=12">
+<link rel="stylesheet" href="css/programar.css?v=13">
+<link rel="stylesheet" href="css/rutas.css?v=12">
+<link rel="stylesheet" href="css/catalogos.css?v=17">
+<link rel="stylesheet" href="css/planilla.css?v=9">
+<link rel="stylesheet" href="css/historial.css?v=9">
+<link rel="stylesheet" href="css/qr.css?v=13">
+<link rel="stylesheet" href="css/zoom.css?v=13">
+<link rel="stylesheet" href="css/ajustes.css?v=9">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <script type="module" src="js/main.js"></script>
 </head>
@@ -35,6 +35,7 @@
   </div>
   <div class="sbar" id="sbar">
     <input id="scIn" autocomplete="off" placeholder="Escanea o busca: contenedor, saca, ID o isla…  (tecla /)" aria-label="Escanear o buscar contenedor, saca, ID o isla">
+    <button class="camb" data-cam="scIn" aria-label="Escanear con la cámara" title="Escanear con la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <button class="pri" id="scGo">Buscar</button>
     <span class="last" id="scLast"></span>
     <div class="spanel" id="scPanel" hidden><button class="x" id="scX" aria-label="Cerrar resultado">✕</button><div id="scOut" class="sout"></div></div>
@@ -44,13 +45,14 @@
 <main>
 
 <section data-v="programar">
+  <div class="bkav" id="bkAv" hidden><span id="bkAvT"></span><button class="pri" id="bkAvDl">Descargar respaldo</button><button id="bkAvNo">Más tarde</button></div>
   <div class="pbar">
     <div class="dayb"><select id="dia" class="sel" aria-label="Día de la programación">
       <option value="1">Lunes · NEX 10.000</option><option value="2">Martes · NEX 20.000</option><option value="3">Miércoles · NEX 30.000</option><option value="4">Jueves · NEX 40.000</option><option value="5">Viernes · NEX 50.000</option><option value="6">Sábado · NEX 60.000</option></select>
       <span class="st" id="svSt"></span></div>
     <div class="pgi"><small><span>Rutas<span class="lg"> asignadas</span></span><b id="tOk">0/0</b></small><div class="pbr"><i id="bOk"></i></div></div>
     <div class="pgi"><small><span>NEX</span><b id="tS">0</b></small><div class="pbr"><i id="bS" style="background:var(--pur)"></i></div></div>
-    <div class="pgi"><small><span>DC</span><b id="tD">0</b></small><div class="pbr"><i id="bD" style="background:var(--red)"></i></div></div>
+    <div class="pgi"><small><span>DC</span><b id="tD">0</b></small><div class="pbr"><i id="bD" style="background:var(--dcc)"></i></div></div>
     <span hidden id="tC"></span><span hidden id="tR"></span>
   </div>
   <div class="lay">
@@ -61,12 +63,13 @@
       <div class="addi"><input id="newL" maxlength="3" placeholder="Letra" aria-label="Letra de la nueva isla"><button id="addI">+ Agregar isla</button></div>
       <div class="next" id="warn" style="color:var(--red);font-weight:600"></div><p class="next" id="nx" hidden></p>
       <div class="acts mini"><button class="pri" id="copyAll">Copiar todo</button><button id="clrMk">Limpiar marcas</button><button id="nuevo">Vaciar sacas</button><button id="save" hidden></button></div>
-      <details class="next"><summary>Cómo se usa</summary>Agrega islas aquí y configura cada ruta en su encabezado (contenedores, desde n.º, totales de NEX y DC). En cada contenedor agrega sacas con + NEX / + DC (máx. 3). En el celular, toca «Editar» en la ruta para agregar o quitar sacas. Clic en un ID lo copia; clic en un contenedor o n.º de saca lo marca en verde. Las rutas asignadas se pliegan solas. Escanea con la tecla /. Todo se guarda solo.</details>
+      <details class="next"><summary>Cómo se usa</summary>Agrega islas aquí y configura cada ruta en su encabezado (contenedores, desde n.º, totales de NEX y DC). En cada contenedor agrega sacas con + NEX / + DC (máx. 3). En el celular, toca «Editar» en la ruta para agregar o quitar sacas. Clic en un ID lo copia; clic en un contenedor o n.º de saca lo marca en verde. Al escanear el QR de todas las sacas de una ruta, queda asignada sola (si cuadra con sus totales). Las rutas asignadas se pliegan solas. Escanea con la tecla /. Todo se guarda solo.</details>
     </aside>
     <div>
       <div class="tools">
         <div class="seg2" id="flt" role="group" aria-label="Filtrar rutas"><button data-fl="all" aria-pressed="true">Todo</button><button data-fl="pend" aria-pressed="false">Pendiente</button><button data-fl="ok" aria-pressed="false">Asignado</button></div>
         <div class="fqw"><input id="fq" type="search" autocomplete="off" placeholder="Filtrar: contenedor, saca, ID o isla (acepta QR)" aria-label="Filtrar rutas por contenedor, saca, ID o isla"><span class="fqn" id="fqN" aria-live="polite"></span><button class="fqb" id="fqP" hidden aria-label="Coincidencia anterior" title="Anterior (Shift+Enter)">▲</button><button class="fqb" id="fqS" hidden aria-label="Siguiente coincidencia" title="Siguiente (Enter)">▼</button></div>
+        <button id="sigP" hidden>Siguiente pendiente</button>
         <div class="seg2" id="dens" role="group" aria-label="Densidad"><button data-dn="c" aria-pressed="true">Cómodo</button><button data-dn="k" aria-pressed="false">Compacto</button></div>
       </div>
       <div id="fqInfo" class="fqinfo" aria-live="polite"></div>
@@ -85,8 +88,9 @@
 <section data-v="islas">
   <div class="top"><div><h1>Catálogo de islas</h1><p>Los IDs de contenedor son fijos: basta con una etiqueta por isla. Escanéala en Programación o escríbela aquí.</p></div></div>
   <nav class="cidx" id="catIdx" aria-label="Ir a una isla"></nav>
-  <div class="box addf scan" style="grid-template-columns:minmax(0,1fr) auto">
+  <div class="box addf scan">
     <label>Escanear etiqueta de contenedor<input id="caScan" autocomplete="off" placeholder="Escanea el QR y la isla se guarda sola"></label>
+    <button class="camb" data-cam="caScan" aria-label="Escanear con la cámara" title="Escanear con la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <button class="pri" id="caScanGo">Leer</button>
   </div>
   <p class="next" id="caMsg" style="margin:-6px 0 14px"></p>
@@ -102,8 +106,9 @@
 
 <section data-v="sacas">
   <div class="top"><div><h1>Catálogo de sacas</h1><p>Registra una saca por serie (su n.º y su ID) y la plataforma calcula el ID de todas las demás de esa serie. Las NEX cambian por día; los DC tienen su propia serie.</p></div></div>
-  <div class="box addf scan" style="grid-template-columns:minmax(0,1fr) auto">
+  <div class="box addf scan">
     <label>Escanear etiqueta de saca (NEX o DC)<input id="skScan" autocomplete="off" placeholder="Escanea el QR y la saca se guarda sola"></label>
+    <button class="camb" data-cam="skScan" aria-label="Escanear con la cámara" title="Escanear con la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <button class="pri" id="skScanGo">Leer</button>
   </div>
   <div class="box addf f4">
@@ -213,6 +218,8 @@
 
 </main>
 <footer class="firma">aquí estuvo Antonio ✌️</footer>
+<div class="camv" id="cam" hidden role="dialog" aria-modal="true" aria-label="Escanear con la cámara"><video id="camV" playsinline muted></video><i class="camm" aria-hidden="true"></i><p id="camT" aria-live="polite"></p><button id="camX">Cerrar cámara</button></div>
+<div class="undo" id="undo" role="status" hidden><span id="undoT"></span><span id="undoB"></span></div>
 <div class="toast" id="toast" role="status"></div>
 
 </body>

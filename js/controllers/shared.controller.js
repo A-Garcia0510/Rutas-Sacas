@@ -1,5 +1,5 @@
 /* Comportamientos compartidos por varias vistas */
-import { copy, toast } from '../core/dom.js';
+import { $, $$, copy, toast, accionBarra } from '../core/dom.js';
 import { on } from '../core/bus.js';
 import { toggleMark } from '../models/marks.model.js';
 import { registerQR } from '../models/lector.model.js';
@@ -8,7 +8,7 @@ import { regHtml } from '../views/lector.view.js';
 import * as headerView from '../views/header.view.js';
 import * as scanView from '../views/scan.view.js';
 import { state } from '../models/state.js';
-import { toggleOk } from '../models/programacion.model.js';
+import { alternarOk } from './marcar.controller.js';
 import { rutaConCabecera } from '../models/export.model.js';
 import { itemFromPlan, itemCatalogo } from '../models/etiquetas.model.js';
 import { listaTxt, maxVerificado } from '../models/islas.model.js';
@@ -32,8 +32,8 @@ export function accionResultado(b, { goto, irIsla } = {}) {
   if (d.goto && goto) { const [pi, ri, k] = ids(d.goto); goto(pi, ri, k); return true; }
   if (d.goisla && irIsla) { irIsla(+d.goisla); return true; }
   if (d.sok) {
-    const [pi, ri] = ids(d.sok), ok = toggleOk(pi, ri);
-    toast(ok ? `Ruta ${ri + 1} de ${state.plan[pi].L} marcada como asignada` : 'Ruta desmarcada');
+    const [pi, ri] = ids(d.sok);
+    alternarOk(pi, ri, b, x => { x.textContent = 'Marcar ruta asignada'; });
     return true;
   }
   if (d.scr) { const [pi, ri] = ids(d.scr); copy(rutaConCabecera(pi, ri), `Ruta ${ri + 1} de ${state.plan[pi].L} copiada`); return true; }
@@ -49,6 +49,15 @@ export function accionResultado(b, { goto, irIsla } = {}) {
 
 export function init() {
   on('toast', toast);
+  $('#undoB').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) accionBarra(+b.dataset.i); });
+
+  /* menús «⋯» (móvil): se abren al tocarlos y se cierran al tocar fuera o con Esc */
+  const cerrarMenus = menos => $$('.mas.on').forEach(m => { if (m !== menos) { m.classList.remove('on'); m.firstElementChild.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('click', e => {
+    const m = e.target.closest('.mas'); cerrarMenus(m);
+    if (e.target.closest('[data-mas]')) e.target.closest('[data-mas]').setAttribute('aria-expanded', m.classList.toggle('on'));
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenus(); });
   on('sync', headerView.setSync);
   on('saveState', headerView.setSaveState);
 

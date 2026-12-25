@@ -1,16 +1,19 @@
 /* Controlador de "Programación": edición de islas, rutas y sacas */
-import { $, $$, copy, toast, confirmClick, reducedMotion, altoCabecera } from '../core/dom.js';
+import { $, $$, copy, toast, confirmClick, ofrecerDeshacer, reducedMotion, altoCabecera } from '../core/dom.js';
 import { readRaw, writeRaw } from '../core/storage.js';
+import { on } from '../core/bus.js';
 import { state } from '../models/state.js';
 import * as P from '../models/programacion.model.js';
 import { setDia, saveCfg } from '../models/config.model.js';
 import { clearMarks } from '../models/marks.model.js';
+import { limpiar as limpiarLecturas } from '../models/lecturas.model.js';
 import { guardarHoy } from '../models/historial.model.js';
 import { rutaConCabecera, todoTxt } from '../models/export.model.js';
 import { itemFromPlan } from '../models/etiquetas.model.js';
 import { vista, rKey, editando, tieneQR, renderRutas, setFiltro, setDensidad, irCoincidencia } from '../views/programar.view.js';
 import { parseQR, qrTexto } from '../models/lector.model.js';
 import { cellClick, accionResultado } from './shared.controller.js';
+import { alternarOk } from './marcar.controller.js';
 import { go } from './router.controller.js';
 import { openZoom } from './zoom.controller.js';
 
@@ -40,6 +43,17 @@ export function irAContenedor(pi, ri, k) {
   go('programar');
   const el = $(`#c-${pi}-${ri}-${k}`) || $('#isla-' + pi);
   if (el) enfocar(el);
+}
+
+/* lleva a la primera ruta sin asignar después de (pi, ri) y resalta su encabezado */
+function irAPendiente(pi, ri) {
+  const s = P.pendienteTras(pi, ri); if (!s) return toast('No quedan rutas pendientes');
+  vista.ult = [s.pi, s.ri];
+  vista.fq = ''; $('#fq').value = ''; if (vista.flt === 'ok') setFiltro('all');
+  renderRutas(); go('programar');
+  const el = $(`.rh[data-pi="${s.pi}"][data-ri="${s.ri}"]`); if (!el) return;
+  scrollTo({ top: el.getBoundingClientRect().top + scrollY - (altoCabecera() + 12), behavior: reducedMotion() ? 'auto' : 'smooth' });
+  el.classList.add('goto'); setTimeout(() => el.classList.remove('goto'), 1800);
 }
 
 /* dentro del filtro: si la fila está a la vista solo se enfoca, sin quitar el filtro */
@@ -85,14 +99,16 @@ function onOutClick(e) {
   }
   if (d.addr) return P.addRuta(+d.addr);
   if (d.del) {
-    if (!confirmClick(b, '¿Quitar?', 3000, x => x.textContent = '✕')) return;
-    return P.removeIsla(+d.del);
+    const html = b.innerHTML;
+    if (!confirmClick(b, '¿Quitar?', 3000, x => { x.innerHTML = html; })) return;
+    const L = state.plan[+d.del].L;
+    return ofrecerDeshacer(`Isla ${L} quitada`, P.removeIsla(+d.del));
   }
   if (d.ok) {
     const [pi, ri] = ids(d.ok), L = state.plan[pi].L;
+    if (alternarOk(pi, ri, b, x => { x.textContent = 'Marcar asignada'; }) === null) return;
     vista.openR.delete(rKey(L, ri)); vista.edit.delete(rKey(L, ri));
-    const ok = P.toggleOk(pi, ri);
-    return toast(ok ? 'Ruta ' + (ri + 1) + ' de ' + L + ' marcada como asignada' : 'Ruta desmarcada');
+    return;
   }
   if (d.cr) { const [pi, ri] = ids(d.cr); return copy(rutaConCabecera(pi, ri), 'Ruta ' + (ri + 1) + ' de ' + state.plan[pi].L + ' copiada'); }
   if (d.qz) {
@@ -103,16 +119,16 @@ function onOutClick(e) {
   if (d.add) seguirEditando(+d.pi, +d.ri);
   if (d.rm || d.tp) seguirEditando(+(d.rm || d.tp), +d.ri);
   if (d.add) return P.addSaca(+d.pi, +d.ri, +d.k, d.add);
-  if (d.rm) return P.removeSaca(+d.rm, +d.ri, +d.k, +d.j);
+  if (d.rm) return ofrecerDeshacer('Saca quitada', P.removeSaca(+d.rm, +d.ri, +d.k, +d.j));
   if (d.tp) return P.toggleTipo(+d.tp, +d.ri, +d.k, +d.j);
   /* botones del encabezado de ruta */
   const rh = b.closest('.rh'); if (!rh) return;
   const pi = +rh.dataset.pi, ri = +rh.dataset.ri;
   if (d.st || d.mv) seguirEditando(pi, ri);
   if (d.delr) vista.edit.clear();   /* las rutas siguientes cambian de número */
-  if (d.st) return P.stepCont(pi, ri, +d.st);
+  if (d.st) { const un = P.stepCont(pi, ri, +d.st); if (un) ofrecerDeshacer('Contenedor quitado con sus sacas', un); return; }
   if (d.mv) return P.toggleMadre(pi, ri);
-  if (d.delr) return P.removeRuta(pi, +d.delr);
+  if (d.delr) return ofrecerDeshacer(`Ruta ${+d.delr + 1} de ${state.plan[pi].L} quitada`, P.removeRuta(pi, +d.delr));
 }
 
 /* los números se aplican al salir del campo o con Enter */
@@ -159,6 +175,8 @@ export function init() {
   $('#out').addEventListener('change', onOutChange);
   $('#out').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.rh input,.ih input')) e.target.blur(); });
 
+  $('#sigP').addEventListener('click', () => irAPendiente(...vista.ult));
+  on('pendiente', irAPendiente);
   $('#hubMas').addEventListener('click', () => {
     $('#hubMas').setAttribute('aria-expanded', $('.hub').classList.toggle('on'));
   });
@@ -168,8 +186,8 @@ export function init() {
     const b = $('#nuevo'), normal = x => { x.textContent = 'Vaciar sacas'; x.classList.remove('sure'); };
     if (!confirmClick(b, '¿Seguro? Vaciar todas', 4000, normal)) { b.classList.add('sure'); return; }
     b.dataset.sure = ''; normal(b);
-    P.vaciarSacas(); toast('Sacas vaciadas: las rutas y contenedores se mantienen'); });
-  $('#clrMk').addEventListener('click', () => { clearMarks(); $$('.c.done').forEach(e => e.classList.remove('done')); toast('Marcas limpiadas'); });
+    ofrecerDeshacer('Sacas vaciadas', P.vaciarSacas()); });
+  $('#clrMk').addEventListener('click', () => { clearMarks(); limpiarLecturas(); $$('.c.done').forEach(e => e.classList.remove('done')); toast('Marcas limpiadas'); });
   $('#copyAll').addEventListener('click', () => copy(todoTxt(), 'Programación completa copiada'));
   $('#save').addEventListener('click', async () => {
     const btn = $('#save'); btn.disabled = true;

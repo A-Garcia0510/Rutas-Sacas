@@ -19,6 +19,26 @@ export function toast(t) {
   toastT = setTimeout(() => e.classList.remove('on'), 1400);
 }
 
+/* barra con acciones (8 s): «Deshacer», «Siguiente pendiente»… Va aparte del toast: copiar un ID mientras
+   tanto no la borra. acciones: [[texto, función], …] */
+let barT, barAcc = [], conUndo = false;
+export function cerrarBarra() { clearTimeout(barT); barAcc = []; conUndo = false; $('#undo').hidden = true; }
+export function barra(t, acciones) {
+  $('#undoT').textContent = t;
+  $('#undoB').innerHTML = acciones.map(([x], i) => `<button data-i="${i}">${esc(x)}</button>`).join('');
+  $('#undo').hidden = false;
+  barAcc = acciones; conUndo = false;
+  clearTimeout(barT);
+  barT = setTimeout(cerrarBarra, 8000);
+}
+/* fn repone lo borrado y devuelve true si se pudo */
+export function ofrecerDeshacer(t, fn, otras = []) {
+  barra(t, [['Deshacer', () => toast(fn() ? 'Listo: deshecho' : 'Ya no se puede deshacer: cambió después')], ...otras]);
+  conUndo = true;
+}
+export const hayDeshacer = () => conUndo;
+export function accionBarra(i) { const a = barAcc[i]; cerrarBarra(); if (a) a[1](); }
+
 export async function copy(t, msg) {
   try { await navigator.clipboard.writeText(t); toast(msg); }
   catch (e) {

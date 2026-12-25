@@ -11,6 +11,10 @@ import * as remote from '../services/remote.js';
 export const ultimoRespaldo = () => +readRaw('bk') || 0;
 export const marcarRespaldo = () => writeRaw('bk', String(Date.now()));
 
+/* «Más tarde»: el recordatorio vuelve al día siguiente */
+export const posponerAviso = () => writeRaw('bkp', String(Date.now()));
+export const avisoPospuesto = () => Date.now() - (+readRaw('bkp') || 0) < 864e5;
+
 /* mapa n.º → ID (excepciones ovr, verificados vf): solo enteros positivos */
 function mapaOk(campo, v) {
   if (!v || typeof v !== 'object') return {};
@@ -87,10 +91,31 @@ export async function applyBackup(p, rep) {
   return { fail, writes: writes.length, dels: dels.length };
 }
 
+const mapaDe = path => {
+  const [col, id] = path.split('/');
+  const m = { islas: ['cat', persist.cat], sacas: ['scat', persist.scat], dcs: ['dcs', persist.dcs] }[col];
+  return m && { key: m[0], guardar: m[1], id };
+};
+
+/* ejecuta un cambio sobre un registro del catálogo ('islas/G', 'sacas/NEX1', 'dcs/515') y devuelve una
+   función que lo deja como estaba. Si el registro volvió a cambiar después, no lo pisa y devuelve false */
+export function conDeshacer(path, cambio) {
+  const { key, guardar, id } = mapaDe(path), antes = state[key][id];
+  cambio();
+  const ts = (state[key][id] || {}).ts;
+  return () => {
+    if (!antes || (state[key][id] || {}).ts !== ts) return false;
+    const o = { ...antes, ts: Date.now() };
+    state[key] = { ...state[key], [id]: o }; guardar();
+    remote.set(path, o).catch(() => emit('toast', 'No se pudo guardar en la base'));
+    emit('changed', key);
+    return true;
+  };
+}
+
 /* borra un registro de catálogo por ruta 'islas/G', 'sacas/NEX1' o 'dcs/515' */
 export async function deleteRecord(path) {
-  const [col, id] = path.split('/');
-  const map = { islas: ['cat', persist.cat], sacas: ['scat', persist.scat], dcs: ['dcs', persist.dcs] }[col];
-  if (map) { const c = { ...state[map[0]] }; delete c[id]; state[map[0]] = c; map[1](); emit('changed', map[0]); }
+  const m = mapaDe(path);
+  if (m) { const c = { ...state[m.key] }; delete c[m.id]; state[m.key] = c; m.guardar(); emit('changed', m.key); }
   try { await remote.del(path); return true; } catch (_) { return false; }
 }

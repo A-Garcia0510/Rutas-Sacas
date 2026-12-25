@@ -2,7 +2,7 @@
 export const DIAS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 /* color por día de la serie NEX (índice = n.º / 10.000) */
 export const DCOL = ['#555', '#2563eb', '#16a34a', '#ea580c', '#7c3aed', '#dc2626', '#0891b2'];
-export const DCRED = '#c8341f';
+export const DCGRIS = '#475569'; // DC: gris pizarra, distinto de los seis días y del rojo de error
 
 export const NEX_MIN = 10000;
 export const NEX_MAX = 70000; // exclusivo
@@ -24,6 +24,9 @@ export const VIEWS = ['programar', 'planilla', 'islas', 'sacas', 'qr', 'ajustes'
 
 export const HEAD = 'Isla\tRuta\tRuta madre\tContenedor\tID contenedor\tTipo\tN.º saca\tID saca';
 export const BACKUP_APP = 'rutas-y-sacas';
+export const JSQR_URL = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+/* días sin descargar un respaldo antes de recordarlo */
+export const DIAS_RESPALDO = 7;
 export const HTML2CANVAS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
 
 /* Ruta nueva: c contenedores, s NEX, d DC */

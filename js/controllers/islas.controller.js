@@ -1,8 +1,9 @@
 /* Controlador de "Islas": escaneo, alta manual y catálogo */
-import { $, $$, esc, toast, copy, reducedMotion, confirmClick } from '../core/dom.js';
+import { $, $$, esc, toast, copy, reducedMotion, confirmClick, ofrecerDeshacer } from '../core/dom.js';
 import { state } from '../models/state.js';
 import { parseQR, registerQR } from '../models/lector.model.js';
 import { deleteIsla, listaTxt, maxVerificado, quitarExcepcion, quitarTramo } from '../models/islas.model.js';
+import { conDeshacer } from '../models/backup.model.js';
 import { NM } from '../config/constants.js';
 import { regHtml } from '../views/lector.view.js';
 import * as islasView from '../views/islas.view.js';
@@ -79,16 +80,17 @@ export function init() {
     }
     if (b.dataset.cdel) {
       if (!confirmClick(b, '¿Seguro? Quitar', 4000, x => { x.textContent = 'Quitar'; x.classList.remove('sure'); })) { b.classList.add('sure'); return; }
-      deleteIsla(b.dataset.cdel);
+      const L = b.dataset.cdel;
+      ofrecerDeshacer(`Isla ${L} quitada del catálogo`, conDeshacer('islas/' + L, () => deleteIsla(L)));
     }
     if (b.dataset.cver) {
       const v = verif.activa();
       if (v && Object.keys(v.lect).length && !confirm(`Hay una verificación de la isla ${v.L} sin aplicar. ¿Descartarla y verificar la isla ${b.dataset.cver}?`)) return;
       verif.iniciar(b.dataset.cver); islasView.setMsg(''); $('#caVer').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); $('#caScan').focus(); }
-    if (b.dataset.cexc) { const [L, n] = b.dataset.cexc.split(':'); quitarExcepcion(L, n); toast(`${L}${n} vuelve a seguir la enumeración`); }
+    if (b.dataset.cexc) { const [L, n] = b.dataset.cexc.split(':'); ofrecerDeshacer(`Excepción ${L}${n} quitada`, conDeshacer('islas/' + L, () => quitarExcepcion(L, n))); }
     if (b.dataset.ctra) {
       const [L, n] = b.dataset.ctra.split(':');
-      if (confirm(`¿Quitar el tramo desde ${L}${n}? Esos contenedores vuelven a seguir la serie anterior.`)) { quitarTramo(L, n); toast(`Tramo desde ${L}${n} quitado`); }
+      if (confirm(`¿Quitar el tramo desde ${L}${n}? Esos contenedores vuelven a seguir la serie anterior.`)) ofrecerDeshacer(`Tramo desde ${L}${n} quitado`, conDeshacer('islas/' + L, () => quitarTramo(L, n)));
     }
   });
 }

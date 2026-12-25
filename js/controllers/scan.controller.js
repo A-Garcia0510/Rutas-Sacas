@@ -1,7 +1,7 @@
 /* Controlador del buscador/escáner de la cabecera (tecla /).
    - Enter o "Buscar": si es un QR lo registra; luego busca en la programación de hoy.
    - Mientras escribes: muestra coincidencias en vivo (sin registrar nada). */
-import { $, toast } from '../core/dom.js';
+import { $, esc, toast } from '../core/dom.js';
 import { state } from '../models/state.js';
 import { parseQR, registerQR, qrTexto as nombreQR } from '../models/lector.model.js';
 import { lookup } from '../models/historial.model.js';
@@ -10,6 +10,8 @@ import { continuarDesde, saveCfg, CONTINUAR } from '../models/config.model.js';
 import { regHtml } from '../views/lector.view.js';
 import * as scanView from '../views/scan.view.js';
 import * as zoomView from '../views/zoom.view.js';
+import * as lecturas from '../models/lecturas.model.js';
+import { avanceLectura } from './marcar.controller.js';
 import { accionResultado } from './shared.controller.js';
 import { irAContenedor } from './programar.controller.js';
 import { current, go } from './router.controller.js';
@@ -24,7 +26,11 @@ function escanearQR(q) {
   const r = registerQR(q), reg = regHtml(r);
   ultimo = nombreQR(q);
   if (r.st === 'conflict') { scanView.setHtml(reg); return; }
-  despues(() => scanView.resultados(buscarEnPlan(ultimo, { exact: true }), reg, buscarEnCatalogos(ultimo)));
+  const saca = q.kind !== 'cont' && r.st !== 'invalid', nueva = saca && lecturas.leer(q);
+  despues(() => {
+    const av = saca ? avanceLectura(q, nueva) : '';   // puede marcar la ruta: se muestra después de recalcular
+    despues(() => scanView.resultados(buscarEnPlan(ultimo, { exact: true }), reg + (av && `<div class="hit ya">${esc(av)}</div>`), buscarEnCatalogos(ultimo)));
+  });
 }
 
 /* texto libre. live=true: no muestra mensajes de "no encontrado" (solo resultados útiles) */
@@ -72,7 +78,8 @@ function onResultClick(e) {
     goto: (pi, ri, k) => { scanView.close(); irAContenedor(pi, ri, k); },
     irIsla: pi => { scanView.close(); irAContenedor(pi, 0, 0); },
   });
-  if (hecho && d.sok) despues(() => buscar(ultimo, false));
+  /* .sure: el botón está pidiendo confirmar; redibujar ahora borraría el aviso */
+  if (hecho && d.sok && !b.classList.contains('sure')) despues(() => buscar(ultimo, false));
 }
 
 export function init() {
@@ -92,7 +99,7 @@ export function init() {
   });
   /* composedPath sigue siendo válido aunque el botón clicado ya se haya redibujado */
   document.addEventListener('click', e => {
-    if (scanView.isOpen() && !e.composedPath().some(n => n.id === 'sbar' || n.id === 'zm')) scanView.close();
+    if (scanView.isOpen() && !e.composedPath().some(n => ['sbar', 'zm', 'cam', 'undo'].includes(n.id))) scanView.close();
   });
   scanView.out().addEventListener('click', onResultClick);
 }
