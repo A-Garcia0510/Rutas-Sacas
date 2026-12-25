@@ -24,10 +24,13 @@ export const copyBtn = v => `<button class="c" data-cp="${esc(v)}" title="Copiar
 export const catQrBtn = (ref, what, ok = true) =>
   `<button class="qz" data-cqz="${esc(ref)}"${ok ? '' : ' disabled'} title="${ok ? 'Ver QR de ' + esc(what) : 'ID no verificado: no hay QR'}" aria-label="Ver QR de ${esc(what)}">${QRI}</button>`;
 
+/* estado de una tarjeta del catálogo. tipo: ok | mal | par (a medias) | no */
+export const estadoPill = (tipo, txt) => `<span class="cst ${tipo}">${txt}</span>`;
+
 /* tabla del catálogo: nombre (texto), ID (copiable) y QR. f.tag: marca opcional junto al nombre */
 export function catTbl(titulo, filas, mark) {
-  return `<table class="it cat"><thead><tr><th>${titulo}</th><th>ID</th><th>QR</th></tr></thead><tbody>${filas.map(f =>
-    `<tr${f.n === mark ? ' class="mr"' : ''}><td class="tn">${esc(f.label)}${f.tag || ''}</td><td>${f.id > 0 ? copyBtn(String(f.id)) : `<span class="dc">${esc(f.id)}</span>`}</td><td class="tq">${catQrBtn(f.ref, f.label, f.id > 0 && f.qr !== false)}</td></tr>`).join('')}</tbody></table>`;
+  return `<div class="tsc"><table class="it cat"><thead><tr><th>${titulo}</th><th>ID</th><th>QR</th></tr></thead><tbody>${filas.map(f =>
+    `<tr${f.n === mark ? ' class="mr"' : ''}><td class="tn">${esc(f.label)}${f.tag || ''}</td><td>${f.id > 0 ? copyBtn(String(f.id)) : `<span class="dc">${esc(f.id)}</span>`}</td><td class="tq">${catQrBtn(f.ref, f.label, f.id > 0 && f.qr !== false)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 /* marca de un contenedor: ✓ verificado (se leyó su etiqueta y coincide) · ! se leyó otro ID ·

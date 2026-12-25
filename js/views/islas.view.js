@@ -3,7 +3,7 @@ import { $, esc } from '../core/dom.js';
 import { state } from '../models/state.js';
 import { normL, largoCatalogo, estadoCont, maxVerificado } from '../models/islas.model.js';
 import { activa, analizar, PASOS } from '../models/verificar.model.js';
-import { islaTbl } from './components.js';
+import { islaTbl, estadoPill } from './components.js';
 
 const SCAN_PH = 'Escanea el QR y la isla se guarda sola';
 const signo = n => (n > 0 ? '+' : '') + n;
@@ -18,10 +18,17 @@ function detalleIsla(o) {
   const vf = Object.keys(o.vf || {}).map(Number), mal = vf.filter(n => estadoCont(o, n).ver === 'mal');
   const tot = largoCatalogo(o), ok = vf.length - mal.length;
   const verTxt = vf.length
-    ? `Verificados: <b>${ok}</b> de ${tot}${mal.length ? ` · <b class="vd">${mal.length} leído${mal.length === 1 ? '' : 's'} con otro ID</b> (${mal.map(n => esc(L + n)).join(', ')})` : ''}`
+    ? `<span class="cbar" aria-hidden="true"><i style="width:${Math.round(ok / tot * 100)}%"></i></span>Verificados: <b>${ok}</b> de ${tot}${mal.length ? ` · <b class="vd">${mal.length} leído${mal.length === 1 ? '' : 's'} con otro ID</b> (${mal.map(n => esc(L + n)).join(', ')})` : ''}`
     : 'Ningún contenedor verificado aún: no se generan QR';
   const max = maxVerificado(o), qrTxt = max ? ` · QR hasta <b>${esc(L + max)}</b>` : '';
   return `${partes.length ? `<div class="vchips">${partes.join('')}</div>` : ''}<small>${verTxt}${qrTxt}</small>`;
+}
+
+function pillIsla(o) {
+  const vf = Object.keys(o.vf || {}).map(Number), mal = vf.filter(n => estadoCont(o, n).ver === 'mal').length, ok = vf.length - mal, tot = largoCatalogo(o);
+  if (mal) return estadoPill('mal', `! ${mal} distinto${mal === 1 ? '' : 's'}`);
+  if (!ok) return estadoPill('no', 'Sin verificar');
+  return ok === tot ? estadoPill('ok', '✓ Completa') : estadoPill('par', `${ok} de ${tot}`);
 }
 
 export function render() {
@@ -33,7 +40,7 @@ export function render() {
   $('#cat').innerHTML = Object.keys(cat).sort().map(L => {
     const o = cat[L];
     const verBtn = v && v.L === L ? '' : `<button data-cver="${esc(L)}">Verificar</button>`;
-    return `<div class="ce" data-isla="${esc(L)}"><div class="h"><div class="L">${esc(L)}</div><div><b>Isla ${esc(L)}</b><br><small>${esc(L)}1 = ${o.base} · salto ${o.step}${o.fac ? ' · ' + esc(o.fac) : ''}<br>Ref.: ${esc(o.ref)} = ${o.refId}</small></div></div>
+    return `<div class="ce" data-isla="${esc(L)}"><div class="h"><div class="L">${esc(L)}</div><div><b>Isla ${esc(L)}</b><br><small>${esc(L)}1 = ${o.base} · salto ${o.step}${o.fac ? ' · ' + esc(o.fac) : ''}${String(o.ref).startsWith(L + '1_') ? '' : `<br>Ref.: ${esc(o.ref)} = ${o.refId}`}</small></div>${pillIsla(o)}</div>
     ${detalleIsla(o)}
     <details><summary>Ver contenedores y QR</summary>${islaTbl(o, 0)}</details>
     <div class="bt">${verBtn}<button data-genqr="cont:${esc(L)}">Generar etiquetas</button><button data-cl="${esc(L)}">Copiar lista</button><button data-cdel="${esc(L)}">Quitar</button></div></div>`;
@@ -83,7 +90,7 @@ export function renderVer() {
     <div class="vsig">${siguiente}</div>
     <ul class="vtr">${tramos.map(t => tramoHtml(L, t)).join('')}</ul>
     ${avisos}
-    <details><summary>Detalle por contenedor</summary><table class="it cat"><thead><tr><th>Contenedor</th><th>Catálogo</th><th>Real</th><th>Estado</th></tr></thead><tbody>${filasHtml}</tbody></table></details>
+    <details><summary>Detalle por contenedor</summary><div class="tsc"><table class="it cat"><thead><tr><th>Contenedor</th><th>Catálogo</th><th>Real</th><th>Estado</th></tr></thead><tbody>${filasHtml}</tbody></table></div></details>
     <div class="bt"><label class="vh">Modo<select id="verPaso">${pasos}</select></label>
       <label class="vh">Hasta ${esc(L)}<input id="verHasta" type="number" min="${v.paso}" step="${v.paso}" value="${v.hasta}"></label>
       <button class="pri" data-verapl="1"${leidos ? '' : ' disabled'}>${aplicarTxt}</button>

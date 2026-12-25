@@ -33,15 +33,28 @@ table.it.cat{display:table}.it.cat{width:100%;margin-top:6px}.it.cat th:last-chi
 .vchip button{min-height:26px;width:26px;padding:0;border:0;background:none;color:var(--mute)}
 .ce .vd{color:var(--red)}
 .ver .vh select{min-height:36px}
-/* índice de islas: solo en móvil */
-.cidx{display:none}
+/* índice de islas */
+.cidx{display:none}.cidx:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.cidx button{min-width:44px;padding:0 10px;font:700 17px "Inter Tight",sans-serif}
+.cidx .miss{border-style:dashed;color:var(--mute)}
+/* tarjetas: cada una con su propio alto, para que abrir una no estire a las demás de la fila */
+.cat{align-items:start}
+#skVer:not(:empty){margin-bottom:14px}
+.ce .h{position:relative}.cst{position:absolute;top:0;inset-inline-end:0;font:700 12px/1 "Inter Tight",sans-serif;border-radius:99px;padding:6px 9px;white-space:nowrap}
+.cst.ok{background:light-dark(#d7f3df,#173a23);color:var(--ok)}.cst.mal{background:light-dark(#fdeae6,#3a1a15);color:var(--red)}
+.cst.par{background:var(--purbg);color:var(--pur)}.cst.no{background:var(--panel);color:var(--mute)}
+.cbar{display:block;height:6px;border-radius:99px;background:var(--panel);overflow:hidden;margin-bottom:6px}.cbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.ce.hoy{border:2px solid var(--acc);padding:13px}
+.ce .bt .sure{background:var(--red);border-color:var(--red);color:#fff!important}
+/* tablas largas: se desplazan dentro de la tarjeta, con el encabezado siempre a la vista */
+.ce .tsc{max-height:420px;overflow:auto;margin-top:6px}.ce .tsc table{margin:0}
+.ce .tsc .tn{white-space:normal}.ce .tsc .c{padding-inline:4px}
+.ce .tsc th{position:sticky;top:0;background:var(--card);z-index:1}
+.ver .it.cat th:last-child{text-align:start}.ver .it.cat td:last-child{white-space:nowrap}
 /* catálogos en móvil (Islas y Sacas): formularios más bajos, botones y filas cómodos para el dedo */
 @media(max-width:700px){
   :is([data-v=islas],[data-v=sacas]) .top p{font-size:14px;line-height:1.4}
   [data-v=islas] .addf:not(.scan){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}[data-v=islas] .addf:not(.scan)>button{grid-column:1/-1}
-  .cidx:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-  .cidx button{min-width:44px;padding:0 10px;font:700 17px "Inter Tight",sans-serif}
-  .cidx .miss{border-style:dashed;color:var(--mute)}
   div.cat{grid-template-columns:minmax(0,1fr)}
   .ce{scroll-margin-top:10px}.ce .h{align-items:start}
   .ce .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ce .bt button{min-height:44px;font-size:14px}
@@ -55,4 +68,38 @@ table.it.cat{display:table}.it.cat{width:100%;margin-top:6px}.it.cat th:last-chi
   .vchip button,.ver .vx{min-height:36px;width:36px}
   .dcl{display:grid}.dci{display:flex}.dci b{white-space:nowrap}.dci .c,.dci .qz,.dci button{min-height:40px}.dci .c{margin-inline-end:auto}.dci .qz,.dci>button:last-child{width:40px}
   .ver .bt>button{grid-column:1/-1}.ver .vh{display:grid;gap:4px}.ver .vh :is(input,select){width:100%!important;min-height:44px}
+}
+/* la tabla de verificación cabe entera en el ancho del celular */
+@media(max-width:700px){
+  .ver .it.cat :is(th,td){padding-inline:3px;font-size:13px}.ver .it.cat .tn{font-size:14px}.ver .vx{width:30px}
+}
+/* catálogos en PC */
+@media(min-width:701px){
+  .cat{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  .ce{gap:10px;scroll-margin-top:130px;transition:box-shadow .15s}.cat .ce:not(.miss):hover{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+  .ce .h{align-items:start}.ce .h>div:not(.L)>b{font:800 17px "Inter Tight",sans-serif}.ce .h small{display:inline-block;line-height:1.45}
+  .ce summary{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 12px;border-radius:8px;background:var(--panel);font-weight:600;font-size:14px;cursor:pointer;list-style:none}
+  .ce summary::-webkit-details-marker{display:none}.ce summary::after{content:"▾"}.ce details[open]>summary::after{content:"▴"}
+  .ce summary:hover{background:var(--line)}
+  .cat .bt button{flex:1 1 auto}.cat .bt button:hover{border-color:var(--ink)}
+  .cat .bt button:is([data-cver],[data-skver]){background:var(--purbg);border-color:var(--pur);color:var(--pur)}
+  .cat .bt button:is([data-cdel],[data-skdel]){flex-grow:0;color:var(--red)}
+  .it.cat tbody tr:hover td{background:light-dark(#faf9f5,#22211e)}
+  /* seis días en dos filas de tres; DC en columnas parejas */
+  #skCat{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+  .dcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.dci{display:flex}.dci b{white-space:nowrap}.dci .c{margin-inline-end:auto}
+  .dcs .bt button{flex:0 0 auto}
+  /* verificación: lo que toca escanear, destacado; tramos en columnas; controles al pie */
+  .ver .vsig{background:var(--purbg);border-radius:10px;padding:10px 14px;font-size:16px}.ver .vbig{font-size:28px}
+  .ver .vtr{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:24px}
+  .ver .bt{align-items:center;border-top:1px solid var(--line);padding-top:12px}.ver .bt>button{min-height:40px;font-size:14px;padding:0 14px}
+  .ver .vh+button{margin-inline-start:auto}
+}
+/* lector y formulario manual lado a lado; el panel de verificación queda debajo de ambos */
+@media(min-width:1000px){
+  section.on:is([data-v=islas],[data-v=sacas]){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:14px;align-items:stretch}
+  section.on:is([data-v=islas],[data-v=sacas])>*{grid-column:1/-1;order:3}
+  section.on:is([data-v=islas],[data-v=sacas])>.top{order:0}
+  section.on:is([data-v=islas],[data-v=sacas])>.addf{grid-column:auto;order:1}
+  section.on:is([data-v=islas],[data-v=sacas])>.next{order:2;margin:0 0 14px!important}section.on:is([data-v=islas],[data-v=sacas])>.next:empty{display:none}
 }

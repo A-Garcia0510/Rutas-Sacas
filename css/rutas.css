@@ -29,7 +29,8 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 td{padding:2px 4px;border-top:1px solid var(--line);white-space:nowrap}
 .c{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 8px;border-radius:8px;border:1px solid transparent;background:none;font:600 15px "Inter Tight",sans-serif}
 .c:hover{border-color:var(--line);background:var(--bg)}
-.c::after{content:"⧉";font-size:13px;color:var(--mute)}
+.c::after{font-size:13px;color:var(--mute)}
+.c:not(.done,.mk)::after{content:"";width:13px;height:13px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23858379' stroke-width='1.6' stroke-linejoin='round'%3E%3Crect x='5.5' y='5.5' width='9' height='9' rx='2'/%3E%3Cpath d='M10.5 2.5v-1h-9v9h1'/%3E%3C/svg%3E") center/contain no-repeat}
 .c.done{border-color:var(--pur)}.c.done::after{content:"✓";color:var(--pur)}
 .c.mk::after{content:"○"}.c.mk.done{background:light-dark(#d7f3df,#173a23);color:var(--ink);border-color:var(--ok)}.c.mk.done::after{content:"✓";color:var(--ok)}
 .dc{font-size:11px;font-weight:700;background:var(--red);color:#fff;border-radius:4px;padding:1px 5px;margin-inline-start:4px}

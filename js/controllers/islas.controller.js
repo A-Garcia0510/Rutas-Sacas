@@ -1,5 +1,5 @@
 /* Controlador de "Islas": escaneo, alta manual y catálogo */
-import { $, $$, esc, toast, copy, reducedMotion } from '../core/dom.js';
+import { $, $$, esc, toast, copy, reducedMotion, confirmClick } from '../core/dom.js';
 import { state } from '../models/state.js';
 import { parseQR, registerQR } from '../models/lector.model.js';
 import { deleteIsla, listaTxt, maxVerificado, quitarExcepcion, quitarTramo } from '../models/islas.model.js';
@@ -77,7 +77,10 @@ export function init() {
       const o = state.cat[b.dataset.cl], max = maxVerificado(o);
       if (max) copy(listaTxt(o, max), `Lista copiada hasta ${o.L}${max}`); else toast('No hay contenedores verificados');
     }
-    if (b.dataset.cdel) deleteIsla(b.dataset.cdel);
+    if (b.dataset.cdel) {
+      if (!confirmClick(b, '¿Seguro? Quitar', 4000, x => { x.textContent = 'Quitar'; x.classList.remove('sure'); })) { b.classList.add('sure'); return; }
+      deleteIsla(b.dataset.cdel);
+    }
     if (b.dataset.cver) {
       const v = verif.activa();
       if (v && Object.keys(v.lect).length && !confirm(`Hay una verificación de la isla ${v.L} sin aplicar. ¿Descartarla y verificar la isla ${b.dataset.cver}?`)) return;

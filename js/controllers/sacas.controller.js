@@ -1,5 +1,5 @@
 /* Controlador de "Sacas": escaneo, alta manual y catálogo */
-import { $, esc, nf, toast } from '../core/dom.js';
+import { $, esc, nf, toast, confirmClick } from '../core/dom.js';
 import { parseQR, skParse, registerQR } from '../models/lector.model.js';
 import { deleteDc, deleteSerie, esNex, skId, serieNex } from '../models/sacas.model.js';
 import * as verif from '../models/verificar-sacas.model.js';
@@ -67,6 +67,9 @@ export function init() {
     if (b.dataset.genqr) return abrirGenerador(b.dataset.genqr);
     if (b.dataset.skver) { verif.iniciar(b.dataset.skver); sacasView.setMsg(''); $('#skScan').focus(); return; }
     if (b.dataset.dcdel) return deleteDc(b.dataset.dcdel);
-    if (b.dataset.skdel) deleteSerie(b.dataset.skdel);
+    if (b.dataset.skdel) {
+      if (!confirmClick(b, '¿Seguro? Quitar', 4000, x => { x.textContent = 'Quitar'; x.classList.remove('sure'); })) { b.classList.add('sure'); return; }
+      deleteSerie(b.dataset.skdel);
+    }
   });
 }
