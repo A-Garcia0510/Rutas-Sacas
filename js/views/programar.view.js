@@ -26,7 +26,7 @@ export function renderIslasIndex() {
     const nOk = p.rutas.filter(r => r.ok).length;
     const w = ok ? 100 : hasT && gT ? Math.min(100, Math.round(a / gT * 100)) : p.rutas.length ? Math.round(nOk / p.rutas.length * 100) : 0;
     const em = ok ? '✓' : hasT ? `${a}/${gT}` : `${a}`;
-    return `<button class="ii" data-go="${k}" title="Ir a la isla ${esc(L)}"><span class="L${ok ? ' ok' : cat[L] ? '' : ' no'}">${esc(L)}</span><span><b>Isla ${esc(L)}</b><small>${p.rutas.length} ruta${plural(p.rutas.length)} · ${p.nC} cont.${cat[L] ? '' : ' · sin IDs'}</small><span class="mini"><i style="width:${w}%"></i></span></span><em>${em}</em></button>`;
+    return `<button class="ii${ok ? ' ok' : ''}" data-go="${k}" title="Ir a la isla ${esc(L)}"><span class="L${cat[L] ? '' : ' no'}">${esc(L)}</span><span><b>Isla ${esc(L)}</b><small>${p.rutas.length} ruta${plural(p.rutas.length)} · ${p.nC} cont.${cat[L] ? '' : ' · sin IDs'}</small><span class="mini"><i style="width:${w}%"></i></span></span><em>${em}</em></button>`;
   }).join('') || '<p class="next">Agrega la primera isla abajo.</p>';
 }
 

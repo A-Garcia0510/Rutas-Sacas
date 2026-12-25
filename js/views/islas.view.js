@@ -49,7 +49,7 @@ export function render() {
   const faltan = isl.map(i => normL(i.l)).filter(L => L && !cat[L]);
   /* índice de letras (móvil): salta directo a la isla */
   const letras = [...new Set([...Object.keys(cat).sort(), ...faltan])];
-  $('#catIdx').innerHTML = letras.length > 3 ? letras.map(L => `<button data-irisla="${esc(L)}"${cat[L] ? '' : ' class="miss"'} aria-label="Ir a la isla ${esc(L)}">${esc(L)}</button>`).join('') : '';
+  $('#catIdx').innerHTML = letras.length > 3 ? letras.map(L => `<button data-irisla="${esc(L)}" class="${cat[L] ? '' : 'miss'}" aria-label="Ir a la isla ${esc(L)}">${esc(L)}</button>`).join('') : '';
   /* al quitar un tramo la lista se redibuja: las que estaban abiertas siguen abiertas */
   const abiertas = new Set($$('#cat details.ctr[open]').map(d => d.closest('[data-isla]').dataset.isla));
   $('#cat').innerHTML = Object.keys(cat).sort().map(L => {

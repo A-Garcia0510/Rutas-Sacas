@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Asignación de Rutas y Sacas</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23f5c400%22/%3E%3Cg%20fill%3D%22%23141413%22%3E%3Cpath%20d%3D%22M12%2012h16v16H12zm4%204v8h8v-8z%22/%3E%3Cpath%20d%3D%22M36%2012h16v16H36zm4%204v8h8v-8z%22/%3E%3Cpath%20d%3D%22M12%2036h16v16H12zm4%204v8h8v-8z%22/%3E%3Crect%20x%3D%2219%22%20y%3D%2219%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2236%22%20y%3D%2236%22%20width%3D%226%22%20height%3D%226%22/%3E%3Crect%20x%3D%2246%22%20y%3D%2236%22%20width%3D%226%22%20height%3D%226%22/%3E%3Crect%20x%3D%2236%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22/%3E%3Crect%20x%3D%2246%22%20y%3D%2246%22%20width%3D%226%22%20height%3D%226%22/%3E%3Crect%20x%3D%2241%22%20y%3D%2241%22%20width%3D%226%22%20height%3D%226%22/%3E%3C/g%3E%3C/svg%3E">
-<meta name="claude:search" content="Asignación de rutas y sacas. Incluye una planilla resumida por isla, ruta y contenedor. Programación diaria de islas de sacas: se ingresa cada isla con su cantidad de contenedores, sacas y DC, y la herramienta asigna IDs correlativos (por ejemplo de 7 en 7) a cada contenedor y saca, continuando desde la última programación. Cada valor, isla o tabla completa se copia con un clic para pegarlo en otro sistema. Estilo sala de control en gris acero con acentos morado y rojo, similar a una planilla de despacho o etiquetado.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20viewBox%3D%222%202%2060%2060%22%3E%3Cpath%20d%3D%22M32%203%2057%2017.5%2032%2032%207%2017.5z%22%20fill%3D%22%23ffe08a%22/%3E%3Cpath%20d%3D%22M7%2017.5%2032%2032v29L7%2046.5z%22%20fill%3D%22%23ffb700%22/%3E%3Cpath%20d%3D%22M57%2017.5%2032%2032v29l25-14.5z%22%20fill%3D%22%23f07c00%22/%3E%3Cpath%20transform%3D%22matrix%2825%2014.5%200%2029%207%2017.5%29%22%20fill-rule%3D%22evenodd%22%20d%3D%22M.16%20.18H.84V.82H.16zM.32%20.34V.66H.68V.34z%22%20fill%3D%22%2317130a%22/%3E%3Cpath%20transform%3D%22matrix%2825%20-14.5%200%2029%2032%2032%29%22%20d%3D%22M.14%20.4H.46V.18L.88%20.52%20.46%20.86V.64H.14z%22%20fill%3D%22%2317130a%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="Asignación de rutas y sacas. Incluye una planilla resumida por isla, ruta y contenedor. Programación diaria de islas de sacas: se ingresa cada isla con su cantidad de contenedores, sacas y DC, y la herramienta asigna IDs correlativos (por ejemplo de 7 en 7) a cada contenedor y saca, continuando desde la última programación. Cada valor, isla o tabla completa se copia con un clic para pegarlo en otro sistema. Estilo negro con amarillo ámbar, similar a una planilla de despacho o etiquetado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=10">
-<link rel="stylesheet" href="css/header.css?v=12">
-<link rel="stylesheet" href="css/programar.css?v=13">
-<link rel="stylesheet" href="css/rutas.css?v=12">
-<link rel="stylesheet" href="css/catalogos.css?v=17">
-<link rel="stylesheet" href="css/planilla.css?v=9">
+<link rel="stylesheet" href="css/base.css?v=11">
+<link rel="stylesheet" href="css/header.css?v=13">
+<link rel="stylesheet" href="css/programar.css?v=14">
+<link rel="stylesheet" href="css/rutas.css?v=13">
+<link rel="stylesheet" href="css/catalogos.css?v=18">
+<link rel="stylesheet" href="css/planilla.css?v=10">
 <link rel="stylesheet" href="css/historial.css?v=9">
-<link rel="stylesheet" href="css/qr.css?v=13">
-<link rel="stylesheet" href="css/zoom.css?v=13">
+<link rel="stylesheet" href="css/qr.css?v=14">
+<link rel="stylesheet" href="css/zoom.css?v=14">
 <link rel="stylesheet" href="css/ajustes.css?v=9">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <script type="module" src="js/main.js"></script>
@@ -25,7 +26,7 @@
 
 <header id="top">
   <div class="bar">
-    <div class="logo"><i>QR</i>Rutas y Sacas · <span id="hCic">AM1</span></div>
+    <div class="logo"><i><svg viewBox="2 2 60 60" aria-hidden="true"><path d="M32 3 57 17.5 32 32 7 17.5z" fill="#ffe08a"/><path d="M7 17.5 32 32v29L7 46.5z" fill="#ffb700"/><path d="M57 17.5 32 32v29l25-14.5z" fill="#f07c00"/><path transform="matrix(25 14.5 0 29 7 17.5)" fill-rule="evenodd" d="M.16 .18H.84V.82H.16zM.32 .34V.66H.68V.34z" fill="#17130a"/><path transform="matrix(25 -14.5 0 29 32 32)" d="M.14 .4H.46V.18L.88 .52 .46 .86V.64H.14z" fill="#17130a"/></svg></i>Rutas y Sacas <span id="hCic">AM1</span></div>
     <span class="sync" id="sync"><i></i><span>Conectando…</span></span>
     <nav id="nav" aria-label="Apartados">
       <div class="grp" role="group" aria-label="Día"><a href="#programar" title="Programación" aria-label="Programación"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5"/></svg><span class="nl">Programación</span><span class="nc" aria-hidden="true">Programar</span></a><a href="#planilla" title="Planilla"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16M10 9.5V20"/></svg><span>Planilla</span></a></div>
@@ -55,15 +56,17 @@
     <div class="pgi"><small><span>DC</span><b id="tD">0</b></small><div class="pbr"><i id="bD" style="background:var(--dcc)"></i></div></div>
     <span hidden id="tC"></span><span hidden id="tR"></span>
   </div>
+  <div class="sout" id="impMsg" aria-live="polite"></div>
   <div class="lay">
     <aside class="box hub">
       <h2>Islas del día</h2>
       <div id="isl"></div>
       <button class="hmas" id="hubMas" aria-expanded="false">Más</button>
       <div class="addi"><input id="newL" maxlength="3" placeholder="Letra" aria-label="Letra de la nueva isla"><button id="addI">+ Agregar isla</button></div>
+      <div class="impo"><button id="impB" title="Importar las islas del día desde un CSV de Excel">Importar CSV</button><button id="impP" title="Descargar un CSV de ejemplo con las columnas">Plantilla</button><input type="file" id="impF" accept=".csv,.txt,.tsv,text/csv" hidden></div>
       <div class="next" id="warn" style="color:var(--red);font-weight:600"></div><p class="next" id="nx" hidden></p>
       <div class="acts mini"><button class="pri" id="copyAll">Copiar todo</button><button id="clrMk">Limpiar marcas</button><button id="nuevo">Vaciar sacas</button><button id="save" hidden></button></div>
-      <details class="next"><summary>Cómo se usa</summary>Agrega islas aquí y configura cada ruta en su encabezado (contenedores, desde n.º, totales de NEX y DC). En cada contenedor agrega sacas con + NEX / + DC (máx. 3). En el celular, toca «Editar» en la ruta para agregar o quitar sacas. Clic en un ID lo copia; clic en un contenedor o n.º de saca lo marca en verde. Al escanear el QR de todas las sacas de una ruta, queda asignada sola (si cuadra con sus totales). Las rutas asignadas se pliegan solas. Escanea con la tecla /. Todo se guarda solo.</details>
+      <details class="next"><summary>Cómo se usa</summary>Agrega islas aquí (o impórtalas desde un CSV: «Plantilla» descarga un ejemplo) y configura cada ruta en su encabezado (contenedores, desde n.º, totales de NEX y DC). En cada contenedor agrega sacas con + NEX / + DC (máx. 3). En el celular, toca «Editar» en la ruta para agregar o quitar sacas. Clic en un ID lo copia; clic en un contenedor o n.º de saca lo marca en verde. Al escanear el QR de todas las sacas de una ruta, queda asignada sola (si cuadra con sus totales). Las rutas asignadas se pliegan solas. Escanea con la tecla /. Todo se guarda solo.</details>
     </aside>
     <div>
       <div class="tools">

@@ -293,6 +293,22 @@ export function vaciarSacas() {
   };
 }
 
+/* islas leídas de un archivo. todo=true reemplaza la programación; si no, solo agrega las que no están */
+export function importarIslas(islas, todo) {
+  const antes = clon(snapshotIsl()), hay = new Set(state.isl.map(i => normL(i.l)));
+  const nuevas = normalizeIsl(todo ? islas : islas.filter(i => !hay.has(i.l)));
+  state.isl = todo ? nuevas : [...state.isl, ...nuevas];
+  const firma = JSON.stringify(snapshotIsl());
+  changed();
+  return {
+    n: nuevas.length,
+    deshacer: () => {
+      if (JSON.stringify(snapshotIsl()) !== firma) return false;
+      state.isl = normalizeIsl(antes); changed(); return true;
+    },
+  };
+}
+
 /* abre una programación del historial (o la usa como base para hoy) */
 export function loadProg(h, base) {
   state.isl = normalizeIsl(h.isl, { base });

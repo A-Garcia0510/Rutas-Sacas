@@ -1,7 +1,7 @@
 .dcl{display:flex;flex-wrap:wrap;gap:8px}.dci{display:inline-flex;align-items:center;gap:6px;background:var(--dcbg);border:1px solid var(--dcc);border-radius:8px;padding:4px 4px 4px 10px;font-size:14px}.dci b{color:var(--dcc)}.dci button{min-height:30px;width:30px;padding:0;border:0;background:none;color:var(--mute)}
 .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .ce{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px}
-.ce .h{display:flex;align-items:center;gap:10px}.ce .h .L{width:40px;height:40px;border-radius:8px;background:var(--pur);color:var(--on);display:grid;place-items:center;font:700 20px "Inter Tight",sans-serif}
+.ce .h{display:flex;align-items:center;gap:10px}.ce .h .L{width:40px;height:40px;border-radius:8px;background:var(--isl,var(--pur));color:var(--on);display:grid;place-items:center;font:700 20px "Inter Tight",sans-serif}
 .ce .h>div:not(.L){margin-inline-end:auto}.ce .h .L{flex:none}.ce small{color:var(--mute)}
 .ce .bt{display:flex;gap:6px;flex-wrap:wrap}.ce .bt button{min-height:36px;font-size:13px;padding:0 10px}
 .ce table{font-size:14px}
@@ -39,12 +39,13 @@ table.it.cat{display:table}.it.cat{width:100%;margin-top:6px}.it.cat th:last-chi
 /* índice de islas */
 .cidx{display:none}.cidx:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .cidx button{min-width:44px;padding:0 10px;font:700 17px "Inter Tight",sans-serif}
+.cidx button:not(.miss){color:var(--isl)}
 .cidx .miss{border-style:dashed;color:var(--mute)}
 /* tarjetas: cada una con su propio alto, para que abrir una no estire a las demás de la fila */
 .cat{align-items:start}
 #skVer:not(:empty){margin-bottom:14px}
 .ce .h{position:relative}.cst{position:absolute;top:0;inset-inline-end:0;font:700 12px/1 "Inter Tight",sans-serif;border-radius:99px;padding:6px 9px;white-space:nowrap}
-.cst.ok{background:light-dark(#d7f3df,#173a23);color:var(--ok)}.cst.mal{background:light-dark(#fdeae6,#3a1a15);color:var(--red)}
+.cst.ok{background:light-dark(#d7f3df,#173a23);color:var(--ok)}.cst.mal{background:light-dark(#fdeaec,#3a1620);color:var(--red)}
 .cst.par{background:var(--purbg);color:var(--pur)}.cst.no{background:var(--panel);color:var(--mute)}
 .cbar{display:block;height:6px;border-radius:99px;background:var(--panel);overflow:hidden;margin-bottom:6px}.cbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
 .ce.hoy{border:2px solid var(--acc);padding:13px}
@@ -88,7 +89,7 @@ table.it.cat{display:table}.it.cat{width:100%;margin-top:6px}.it.cat th:last-chi
   .cat .bt button{flex:1 1 auto}.cat .bt button:hover{border-color:var(--ink)}
   .cat .bt button:is([data-cver],[data-skver]){background:var(--purbg);border-color:var(--pur);color:var(--pur)}
   .cat .bt button:is([data-cdel],[data-skdel]){flex-grow:0;color:var(--red)}
-  .it.cat tbody tr:hover td{background:light-dark(#faf9f5,#22211e)}
+  .it.cat tbody tr:hover td{background:light-dark(#faf9f6,#1c1b17)}
   /* seis días en dos filas de tres; DC en columnas parejas */
   #skCat{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
   .dcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.dci{display:flex}.dci b{white-space:nowrap}.dci .c{margin-inline-end:auto}

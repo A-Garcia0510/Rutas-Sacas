@@ -23,6 +23,16 @@ Las rutas son relativas y la navegación usa `#hash`, así que funciona sin conf
 
 > **Datos:** en GitHub Pages todo se guarda en el `localStorage` del navegador. Usa *Ajustes → Descargar respaldo* para no perder datos o para pasarlos a otro PC.
 
+## Importar islas desde Excel
+
+En *Programación → Importar CSV*. *Plantilla* descarga un ejemplo. Una fila por ruta, con títulos en la primera fila:
+
+| Isla | Ruta | Contenedores | Desde | NEX | DC |
+|------|------|--------------|-------|-----|----|
+| A    | 1    | 5            |       | 12  | 2  |
+
+Solo *Isla* es obligatoria. NEX y DC son los totales de la ruta; las sacas se agregan después. Acepta `;`, `,` o tabulación, y muestra una vista previa antes de guardar.
+
 ## Estructura (MVC)
 
 ```
@@ -52,6 +62,7 @@ js/
     etiquetas.model.js  Datos de las etiquetas QR
     historial.model.js  Historial e índice de búsqueda
     backup.model.js     Respaldo y restauración
+    importar.model.js   Importación de islas desde CSV
     export.model.js     Exportación a texto tabulado
     lecturas.model.js   Sacas ya escaneadas hoy (avance y marcado automático de rutas)
     marks.model.js      Marcas de "copiado / asignado"
@@ -84,4 +95,5 @@ Los modelos nunca tocan el DOM y las vistas nunca cambian el estado. Si mantiene
 | Cambiar el diseño de una etiqueta         | `views/qr-canvas.js`                       |
 | Conectar otra base de datos (Firebase, Supabase…) | `services/remote.js` (misma interfaz) |
 | Agregar una sección nueva                 | `<section data-v="…">` en `index.html`, su vista y su controlador, y el nombre en `VIEWS` de `config/constants.js` |
+| Adaptar la importación a otro CSV         | `models/importar.model.js` → `COLUMNAS`    |
 | Valores por defecto                       | `config/constants.js`                      |

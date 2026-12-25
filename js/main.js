@@ -13,6 +13,7 @@ import * as render from './controllers/render.controller.js';
 import * as shared from './controllers/shared.controller.js';
 import * as router from './controllers/router.controller.js';
 import * as programar from './controllers/programar.controller.js';
+import * as importar from './controllers/importar.controller.js';
 import * as planilla from './controllers/planilla.controller.js';
 import * as islas from './controllers/islas.controller.js';
 import * as sacas from './controllers/sacas.controller.js';
@@ -25,7 +26,7 @@ import * as ajustes from './controllers/ajustes.controller.js';
 import * as sync from './controllers/sync.controller.js';
 
 render.init();
-[shared, programar, planilla, islas, sacas, scan, qr, zoom, camara, historial, ajustes].forEach(c => c.init());
+[shared, programar, importar, planilla, islas, sacas, scan, qr, zoom, camara, historial, ajustes].forEach(c => c.init());
 
 /* si el día guardado no es de hoy, la programación parte en el día de la semana actual */
 if (state.cfg.diaF !== hoy()) setDia(diaSemana());

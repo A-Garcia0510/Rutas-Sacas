@@ -1,7 +1,7 @@
 .zm{position:fixed;inset:0;z-index:20;background:rgba(10,10,9,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;cursor:zoom-out}
-.zm img{max-width:min(96vw,1500px);max-height:86vh;width:auto;height:auto;border-radius:18px;padding:24px;background:radial-gradient(120% 90% at 30% 20%,#fbfaf5,#d9d6ca)}
+.zm img{max-width:min(96vw,1500px);max-height:86vh;width:auto;height:auto;border-radius:18px;padding:24px;background:radial-gradient(120% 90% at 30% 20%,#fbfaf7,#d9d6cc)}
 .zm p{color:#eee;margin:0;font:500 14px Inter,sans-serif;text-align:center;overflow-wrap:anywhere;max-width:96vw}
-.zmt{display:flex;background:#2a2925;border-radius:99px;padding:4px;gap:4px;cursor:default}.zmt button{min-height:38px;border:0;border-radius:99px;background:none;color:#ddd;padding:0 18px}.zmt button[aria-pressed=true]{background:var(--acc);color:#141413}.zmt .zok{margin-inline-start:8px;background:#3a3934;color:#fff}.zmt .zok.on{background:var(--ok);color:var(--on)}
+.zmt{display:flex;background:#1f1d18;border-radius:99px;padding:4px;gap:4px;cursor:default}.zmt button{min-height:38px;border:0;border-radius:99px;background:none;color:#ddd;padding:0 18px}.zmt button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}.zmt .zok{margin-inline-start:8px;background:#35322a;color:#fff}.zmt .zok.on{background:var(--ok);color:var(--on)}
 .zm img.plain{background:#fff;padding:12px}
 .zx{position:absolute;top:14px;right:14px;width:48px;height:48px;padding:0;border-radius:50%;font-size:20px}
 @media(max-width:700px){
@@ -14,7 +14,7 @@
 /* recorrer varios QR: deslizar, flechas ‹ › o teclado */
 .zm.varios{touch-action:pan-y pinch-zoom;overflow:hidden;user-select:none}
 .zn{display:flex;align-items:center;gap:14px;color:#fff;font:700 16px "Inter Tight",sans-serif;cursor:default}
-.zn button{width:56px;min-height:48px;padding:0;font-size:26px;line-height:1;background:#2a2925;border-color:#4a4942;color:#fff}
+.zn button{width:56px;min-height:48px;padding:0;font-size:26px;line-height:1;background:#1f1d18;border-color:#48443a;color:#fff}
 .zn span{min-width:150px;text-align:center}
 /* cambiar de rango sin cerrar (Rango handheld) */
 .zr{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,440px);cursor:default}

@@ -1,11 +1,18 @@
-:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#121211);--panel:light-dark(#e6e4dc,#1f1f1c);--card:light-dark(#fff,#191917);--ink:light-dark(#141413,#f1efe8);--mute:light-dark(#5b5a54,#a3a19a);--line:light-dark(#d4d1c6,#2f2e2a);--acc:#f5c400;--red:light-dark(#c8341f,#ff6b55);--pur:light-dark(#0e6f68,#4fd1c5);--purbg:light-dark(#e1f1ef,#10292a);--ok:light-dark(#1d7a3d,#5ad07f);--dark:#141413;--dcc:light-dark(#475569,#a9b8cc);--dcbg:light-dark(#e9edf3,#20272f);--on:light-dark(#fff,#10201e)}
+/* la app va siempre en negro; los valores claros de light-dark() se usan en la imagen descargada de la planilla (.cap) */
+:root{color-scheme:dark;--bg:light-dark(#f7f6f3,#0a0a0a);--panel:light-dark(#eceae4,#1f1e1a);--card:light-dark(#fff,#141412);--ink:light-dark(#171614,#f5f3ed);--mute:light-dark(#5d5a52,#aaa599);--line:light-dark(#d8d5cc,#312f29);
+/* marca: --acc es el fondo de lo principal (texto --onacc); --pur, el ámbar para texto y bordes; --accl, sobre la cabecera negra */
+--acc:#ffb700;--onacc:#17130a;--accl:#ffb700;--pur:light-dark(#855900,#ffc233);--purbg:light-dark(#fff3d6,#2b210a);--dark:#0a0a0a;--on:light-dark(#fff,#14120c);
+/* islas: letra y encabezado */
+--isl:light-dark(#171614,#ffb700);--islbg:light-dark(#f1efe9,#201a0c);
+/* significado: verde asignada, rojo error, naranja pendiente o resaltado (distinto del ámbar de la marca) */
+--ok:light-dark(#1d7a3d,#5ad07f);--red:light-dark(#c92a3e,#ff7a88);--hi:light-dark(#e8701a,#ff8a3d);--hibg:light-dark(#ffe9d9,#3d200e);--hibg2:light-dark(#fff5ee,#27170d);--hitx:light-dark(#a04400,#ffab73);--dcc:light-dark(#475569,#a9b8cc);--dcbg:light-dark(#e9edf3,#20272f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
 button,input,select{font:inherit;font-size:16px}
 button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
-button.pri{background:var(--acc);border-color:var(--acc);color:#141413}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pur);outline-offset:2px}
 input{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;width:100%}
 label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:5px}
