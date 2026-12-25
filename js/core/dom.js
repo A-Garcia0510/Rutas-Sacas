@@ -7,6 +7,9 @@ export const nf = new Intl.NumberFormat('es-CL');
 export const plural = (n, s = 's') => n === 1 ? '' : s;
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+/* alto de la cabecera cuando queda fija arriba (en móvil se va con la página: 0) */
+export const altoCabecera = () => { const h = $('#top'); return getComputedStyle(h).position === 'sticky' ? h.offsetHeight : 0; };
+
 let toastT;
 export function toast(t) {
   const e = $('#toast');

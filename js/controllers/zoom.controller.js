@@ -69,7 +69,7 @@ export function init() {
   $('#zmTools').addEventListener('click', e => {
     if (e.target.closest('#zmOk') && item && item.ctx) {
       const { pi, ri, ruta, isla } = item.ctx;
-      const ok = toggleOk(pi, ri); item.ctx.ok = ok;
+      const ok = toggleOk(pi, ri); [item, ...lista].forEach(x => { if (x.ctx) x.ctx.ok = ok; });
       render();
       toast(ok ? 'Ruta ' + ruta + ' de ' + isla + ' marcada como asignada' : 'Ruta desmarcada');
       return;

@@ -1,5 +1,5 @@
 /* Vista "Programación": índice de islas, tarjetas de rutas editables, barra de avance y avisos */
-import { $, $$, esc, nf, plural } from '../core/dom.js';
+import { $, $$, esc, nf, plural, altoCabecera } from '../core/dom.js';
 import { state } from '../models/state.js';
 import { sacaCol, sacaTag, serieNex, dcKeys } from '../models/sacas.model.js';
 import { cellBtn, qrBtn, progPill } from './components.js';
@@ -7,12 +7,16 @@ import { buscarEnPlan, buscarEnCatalogos } from '../models/buscador.model.js';
 import { tarjeta, tarjetaIsla, bloque } from './resultados.view.js';
 
 /* estado propio de la vista (no se guarda) */
-export const vista = { flt: 'all', fq: '', openR: new Set(), cur: -1, ms: [], cat: [] };
+export const vista = { flt: 'all', fq: '', openR: new Set(), edit: new Map(), cur: -1, ms: [], cat: [] };
 export const rKey = (L, ri) => L + '#' + ri;
+/* móvil: los controles de una ruta se ven solo al tocar «Editar» (en PC están siempre, ver programar.css).
+   Una ruta sin sacas parte en edición: es lo que toca hacer con ella */
+export const editando = (k, r) => vista.edit.get(k) ?? r.nN + r.nD === 0;
 
 /* índice lateral: resumen y avance por isla */
 export function renderIslasIndex() {
   const { plan, isl, cat } = state;
+  $('.hub').classList.toggle('vacio', !isl.length);
   if (!plan.length && isl.length) return;
   $('#isl').innerHTML = isl.map((i, k) => {
     const p = plan[k]; if (!p) return '';
@@ -34,7 +38,7 @@ function dcSel(pi, ri, k, j, s) {
   return `<select class="dcs" data-dpi="${pi}" data-ri="${ri}" data-k="${k}" data-j="${j}" aria-label="Elegir DC">${opts.map(n => `<option value="${esc(n)}"${n === s.n ? ' selected' : ''}>DC ${esc(n)}</option>`).join('')}${!state.dcs[s.n] ? `<option selected>DC ${esc(s.n)} (no registrado)</option>` : ''}</select>`;
 }
 
-const tieneQR = s => !!s.id && !s.est && (s.t === 'DC' ? !!state.dcs[s.n] : !!state.scat[serieNex(+s.n)]);
+export const tieneQR = s => !!s.id && !s.est && (s.t === 'DC' ? !!state.dcs[s.n] : !!state.scat[serieNex(+s.n)]);
 
 function chip(pi, ri, k, j, s, hit) {
   return `<span class="chip${hit ? ' fhit' : ''}"><button class="ty dy" style="--dc:${sacaCol(s)}" title="Clic para cambiar a ${s.t === 'DC' ? 'NEX' : 'DC'}" data-tp="${pi}" data-ri="${ri}" data-k="${k}" data-j="${j}">${sacaTag(s)}</button>`
@@ -53,13 +57,15 @@ function filaContenedor(pi, ri, r, c, k, H) {
 }
 
 function encabezadoRuta(pi, ri, r, ro, k, nRutas) {
-  return `<div class="rh${r.ok ? ' okr' : ''}" data-pi="${pi}" data-ri="${ri}"><b>${r.ok ? '✓ ' : ''}Ruta ${ri + 1} · ${esc(r.rango.replace(' a ', ' → '))}</b><small>madre ${esc(r.madre)}${r.mvac ? ' (sin sacas)' : ''} · ${progPill(r)}</small>
+  const ed = editando(k, r);
+  return `<div class="rh${r.ok ? ' okr' : ''}${ed ? ' edit' : ''}" data-pi="${pi}" data-ri="${ri}"><b>${r.ok ? '✓ ' : ''}Ruta ${ri + 1} · ${esc(r.rango.replace(' a ', ' → '))}</b><small>madre ${esc(r.madre)}${r.mvac ? ' (sin sacas)' : ''} · ${progPill(r)}</small>
     <div class="ctl">
       <label>Cont.<span class="stp"><button data-st="-1" aria-label="Menos contenedores">−</button><span>${+ro.c || 0}</span><button data-st="1" aria-label="Más contenedores">+</button></span></label>
       <label title="Primer contenedor de la ruta. Vacío = sigue después de la anterior">Desde<input type="number" min="1" max="99" data-f="ini" value="${ro.ini ?? ''}" placeholder="—"></label>
       <label>NEX<input type="number" min="0" max="99" data-f="tn" value="${ro.tn ?? ''}" placeholder="—"></label>
       <label>DC<input type="number" min="0" max="99" data-f="td" value="${ro.td ?? ''}" placeholder="—"></label>
       <button class="tg${ro.mv ? ' on' : ''}" data-mv="1" aria-pressed="${!!ro.mv}" title="Agrega un contenedor vacío al final como ruta madre">Madre aparte</button>
+      <button class="edb" data-ed="${esc(k)}" aria-pressed="${ed}">${ed ? 'Listo' : 'Editar'}</button>
       <button class="okb${r.ok ? ' on' : ''}" data-ok="${pi}.${ri}" aria-pressed="${r.ok}">${r.ok ? '✓ Asignada' : 'Marcar asignada'}</button>
       <button data-cr="${pi}.${ri}">Copiar</button>${r.ok ? `<button data-close="${esc(k)}">Plegar</button>` : ''}${nRutas > 1 ? `<button class="rm" data-delr="${ri}" aria-label="Quitar ruta ${ri + 1}">✕</button>` : ''}
     </div></div>`;
@@ -82,13 +88,13 @@ export function renderRutas() {
         return `<div class="fold"><b>✓ Ruta ${ri + 1} · ${esc(r.rango.replace(' a ', ' → '))}</b><small>madre ${esc(r.madre)} · ${n} saca${plural(n)}</small><button data-open="${esc(k)}">Ver</button><button data-ok="${pi}.${ri}">Desmarcar</button></div>`;
       }
       return encabezadoRuta(pi, ri, r, ro, k, i.r.length)
-        + `<div style="overflow-x:auto"><table class="ct"><tbody>${r.cont.map((c, k2) => filaContenedor(pi, ri, r, c, k2, H)).join('') || '<tr><td class="esac">Sin contenedores: usa + en Cont.</td></tr>'}</tbody></table></div>`;
+        + `<div class="rcont${editando(k, r) ? ' edit' : ''}" style="overflow-x:auto"><table class="ct"><tbody>${r.cont.map((c, k2) => filaContenedor(pi, ri, r, c, k2, H)).join('') || '<tr><td class="esac">Sin contenedores: usa + en Cont.</td></tr>'}</tbody></table></div>`;
     }).join('');
     if (!rts && (flt !== 'all' || q)) return '';
     const allOk = p.rutas.length && p.rutas.every(r => r.ok);
     return `<div class="ic" id="isla-${pi}"><div class="ih"${allOk ? ' style="background:light-dark(#eefaf1,#13261a);border-color:var(--ok)"' : ''}><input class="l" data-il="${pi}" maxlength="3" value="${esc(i.l)}" aria-label="Letra de la isla"><h3>Isla ${esc(p.L)}<small>${p.nC} contenedor${p.nC === 1 ? '' : 'es'} · ${p.nN} NEX${p.nD ? ` + ${p.nD} DC` : ''}</small></h3><span class="ids ${cat[p.L] ? 'si' : 'no'}">${cat[p.L] ? 'IDs ✓' : 'sin IDs'}</span><button data-addr="${pi}">+ Ruta</button><button class="x" data-del="${pi}" aria-label="Quitar isla ${esc(p.L)}">✕</button></div>${rts || '<p class="next" style="padding:0 14px">Sin rutas.</p>'}</div>`;
   }).join('');
-  $('#out').innerHTML = html || `<p class="next">${q ? 'Nada coincide con la búsqueda.' : flt === 'pend' ? '✓ No quedan rutas pendientes.' : flt === 'ok' ? 'Aún no hay rutas asignadas.' : 'Agrega una isla en el panel de la izquierda.'}</p>`;
+  $('#out').innerHTML = html || `<p class="next">${q ? 'Nada coincide con la búsqueda.' : flt === 'pend' ? '✓ No quedan rutas pendientes.' : flt === 'ok' ? 'Aún no hay rutas asignadas.' : 'Agrega una isla para empezar.'}</p>`;
   vista.cur = -1;
   contador();
 }
@@ -136,7 +142,7 @@ export function irCoincidencia(d) {
   const els = objetivos(); if (!els.length) return contador();
   vista.cur = vista.cur < 0 ? (d > 0 ? 0 : els.length - 1) : (vista.cur + d + els.length) % els.length;
   els.forEach((e, i) => e.classList.toggle('cur', i === vista.cur));
-  const el = els[vista.cur], y = el.getBoundingClientRect().top + scrollY - ($('#top').offsetHeight + 70);
+  const el = els[vista.cur], y = el.getBoundingClientRect().top + scrollY - (altoCabecera() + 70);
   scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   contador();
 }

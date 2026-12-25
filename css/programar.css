@@ -113,3 +113,55 @@ body.dense .ct td{padding:2px 8px}body.dense .rh{padding:6px 12px}body.dense .ih
   .ct .cid{margin:0}
   .chip{max-width:100%}
 }
+#nuevo.sure{background:var(--red);border-color:var(--red);color:#fff}
+/* ---------- Programación en móvil ---------- */
+.hmas,.edb{display:none}
+@media(max-width:700px){
+  /* avance del día en una fila */
+  .pbar{padding:10px 12px;gap:10px 14px;margin:0 0 10px}.pbar .sel{margin:0}
+  .pgi{flex:1 1 0}.pgi .lg{display:none}.pgi small{white-space:nowrap}.pbr{height:7px;margin-top:4px}
+  /* islas como letras para saltar; el resto de las opciones, tras «Más» */
+  .hub{display:flex;flex-wrap:wrap;gap:6px;padding:10px;overflow:visible}
+  .hub>*{flex:1 1 100%;margin:0}.hub>h2,.hub #isl>.next{display:none}
+  .hub #isl{display:contents}
+  .ii{display:flex;width:auto;min-height:44px;padding:4px 10px 4px 4px;gap:7px;border:1px solid var(--line);background:var(--card)}
+  .ii>span:nth-child(2){display:none}.ii .L{width:36px;height:36px}.ii em{font-size:13px}
+  .hub>.hmas{display:block;flex:0 0 auto;margin-inline-start:auto;font-size:14px;padding:0 14px}.hmas::after{content:" ▾"}.hmas[aria-expanded=true]::after{content:" ▴"}
+  .hub:not(.on)>:is(.addi,.acts,details){display:none}.hub.vacio>.addi{display:flex}.hub.vacio>.hmas{display:none}
+  .hub>.next:empty{display:none}.hub .acts button{min-height:44px}
+  /* filtros */
+  .lay{gap:10px}.tools{gap:8px;margin-bottom:10px}#flt{flex:1 1 100%}#flt button{flex:1;min-height:40px}
+  .hub:not(.on)+div #dens{display:none}
+  /* isla en una sola fila */
+  .ic .ih{flex-wrap:nowrap;padding:10px;gap:8px}.ih input.l{width:44px;padding:0;flex:none}.ih .ids.si{display:none}
+  .ic .ih h3{font-size:17px}.ih button{min-height:44px;flex:none}.ih .x{min-width:40px}
+  /* ruta: qué falta y «Marcar asignada»; los ajustes solo al editar */
+  .rh{padding:10px;gap:4px 8px}.rh>b{font-size:17px}.rh>small{flex:1 1 100%;margin:0}
+  .rh .ctl{flex:1 1 100%;gap:8px;margin:6px 0 0}
+  .rh .ctl>button{min-height:46px;font-size:14px}
+  .rh .edb{display:block}.rh.edit .edb{background:var(--ink);border-color:var(--ink);color:var(--card)}
+  .rh .okb{flex:1 1 auto}.rh .okb:not(.on){background:var(--acc);border-color:var(--acc);color:#141413}
+  .rh:not(.edit) .ctl>:is(label,.tg,.rm){display:none}
+  .rh .ctl label{flex:1 1 calc(50% - 4px);justify-content:space-between;font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px 3px 3px 10px}
+  .rh .ctl input{width:76px;min-height:42px;font-size:16px}
+  .rh .stp{height:42px;border:0}.rh .stp button{height:42px;min-height:42px;width:38px;background:var(--panel);border-radius:8px}
+  .rh .tg{flex:1 1 auto}.rh .ctl .rm{width:46px}
+  .fold{padding:10px}.fold button{min-height:44px;font-size:14px;flex:1}.fold small{flex:1 1 100%;margin:0}.fold{gap:6px 8px}
+  /* contenedor: nombre · ID · QR en una línea; cada saca en su propia fila */
+  .ct td{padding:6px 10px}.ct td.cn{flex-wrap:nowrap;gap:6px}
+  .ct .cnm{display:contents}.ct .cnm .qz{order:3}.ct .cid{order:2;margin-inline-start:auto}
+  .ct .cn .c{min-height:44px;white-space:nowrap}.ct .cn .c.mk{padding:0 4px;font-size:16px}.ct .cid .c{font-size:14px;color:var(--ink)}
+  .ct .cn .qz{width:44px;min-height:44px;flex:none}.ct .md{margin:0}
+  .sacs{gap:6px}
+  .ct .chip{display:flex;flex:1 1 100%;gap:4px;padding:2px 2px 2px 4px}
+  .ct .chip .ty{min-height:34px;min-width:44px;font-size:11px}.ct .chip .c{min-height:44px;font-size:16px;padding:0 5px}
+  .ct .chip .c[data-copy]{margin-inline-start:auto;font-size:15px}.ct .chip .c::after{font-size:13px}
+  .ct .chip .qz{display:inline-grid;width:44px;min-width:44px;min-height:44px;opacity:1;border-width:1px;overflow:visible;flex:none}.ct .chip .qz svg{width:20px;height:20px}
+  .ct .chip .qz:disabled{opacity:.3}
+  .ct .chip .rm{width:40px;min-width:40px;min-height:44px;opacity:1;color:var(--red);flex:none}
+  .ct .chip select.dcs{min-height:40px;font-size:15px;max-width:104px}
+  .ct .ad{flex:1 1 0;min-height:44px;font-size:14px}
+  .rcont:not(.edit) :is(.ad,.rm){display:none}
+  .rcont:not(.edit) :is(.ty,select.dcs){pointer-events:none}.rcont:not(.edit) select.dcs{appearance:none;border-color:transparent;background:none;padding:0 5px}
+}
+@media(max-width:350px){.ct .chip .c::after{display:none}}

@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css?v=8">
-<link rel="stylesheet" href="css/header.css?v=8">
-<link rel="stylesheet" href="css/programar.css?v=8">
+<link rel="stylesheet" href="css/header.css?v=10">
+<link rel="stylesheet" href="css/programar.css?v=10">
 <link rel="stylesheet" href="css/rutas.css?v=9">
 <link rel="stylesheet" href="css/catalogos.css?v=13">
 <link rel="stylesheet" href="css/planilla.css?v=8">
 <link rel="stylesheet" href="css/historial.css?v=8">
-<link rel="stylesheet" href="css/qr.css?v=11">
+<link rel="stylesheet" href="css/qr.css?v=12">
 <link rel="stylesheet" href="css/zoom.css?v=11">
 <link rel="stylesheet" href="css/ajustes.css?v=8">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
@@ -27,10 +27,10 @@
   <div class="bar">
     <div class="logo"><i>QR</i>Rutas y Sacas · <span id="hCic">AM1</span></div>
     <span class="sync" id="sync"><i></i><span>Conectando…</span></span>
-    <nav id="nav">
-      <div class="grp"><small>Día</small><a href="#programar">Programación</a><a href="#planilla">Planilla</a></div>
-      <div class="grp"><small>Catálogos</small><a href="#islas">Islas</a><a href="#sacas">Sacas</a></div>
-      <div class="grp"><small>Herramientas</small><a href="#qr">Generador QR</a><a href="#ajustes">Ajustes</a></div>
+    <nav id="nav" aria-label="Apartados">
+      <div class="grp" role="group" aria-label="Día"><a href="#programar" title="Programación" aria-label="Programación"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5"/></svg><span class="nl">Programación</span><span class="nc" aria-hidden="true">Programar</span></a><a href="#planilla" title="Planilla"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16M10 9.5V20"/></svg><span>Planilla</span></a></div>
+      <div class="grp" role="group" aria-label="Catálogos"><a href="#islas" title="Islas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="1.5"/><path d="M8 7v11M12 7v11M16 7v11"/></svg><span>Islas</span></a><a href="#sacas" title="Sacas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h6l3 5c2 4.5 0 8-6 8s-8-3.5-6-8z"/><path d="M9 7L8 4h8l-1 3"/></svg><span>Sacas</span></a></div>
+      <div class="grp" role="group" aria-label="Herramientas"><a href="#qr" title="Generador QR" aria-label="Generador QR"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2M20 14v2M14 20h2M20 20h-1.5"/></svg><span class="nl">Generador QR</span><span class="nc" aria-hidden="true">QR</span></a><a href="#ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ajustes</span></a></div>
     </nav>
   </div>
   <div class="sbar" id="sbar">
@@ -48,7 +48,7 @@
     <div class="dayb"><select id="dia" class="sel" aria-label="Día de la programación">
       <option value="1">Lunes · NEX 10.000</option><option value="2">Martes · NEX 20.000</option><option value="3">Miércoles · NEX 30.000</option><option value="4">Jueves · NEX 40.000</option><option value="5">Viernes · NEX 50.000</option><option value="6">Sábado · NEX 60.000</option></select>
       <span class="st" id="svSt"></span></div>
-    <div class="pgi"><small><span>Rutas asignadas</span><b id="tOk">0/0</b></small><div class="pbr"><i id="bOk"></i></div></div>
+    <div class="pgi"><small><span>Rutas<span class="lg"> asignadas</span></span><b id="tOk">0/0</b></small><div class="pbr"><i id="bOk"></i></div></div>
     <div class="pgi"><small><span>NEX</span><b id="tS">0</b></small><div class="pbr"><i id="bS" style="background:var(--pur)"></i></div></div>
     <div class="pgi"><small><span>DC</span><b id="tD">0</b></small><div class="pbr"><i id="bD" style="background:var(--red)"></i></div></div>
     <span hidden id="tC"></span><span hidden id="tR"></span>
@@ -57,10 +57,11 @@
     <aside class="box hub">
       <h2>Islas del día</h2>
       <div id="isl"></div>
+      <button class="hmas" id="hubMas" aria-expanded="false">Más</button>
       <div class="addi"><input id="newL" maxlength="3" placeholder="Letra" aria-label="Letra de la nueva isla"><button id="addI">+ Agregar isla</button></div>
       <div class="next" id="warn" style="color:var(--red);font-weight:600"></div><p class="next" id="nx" hidden></p>
       <div class="acts mini"><button class="pri" id="copyAll">Copiar todo</button><button id="clrMk">Limpiar marcas</button><button id="nuevo">Vaciar sacas</button><button id="save" hidden></button></div>
-      <details class="next"><summary>Cómo se usa</summary>Agrega islas aquí y configura cada ruta en su encabezado (contenedores, desde n.º, totales de NEX y DC). En cada contenedor agrega sacas con + NEX / + DC (máx. 3). Clic en un ID lo copia; clic en un contenedor o n.º de saca lo marca en verde. Las rutas asignadas se pliegan solas. Escanea con la tecla /. Todo se guarda solo.</details>
+      <details class="next"><summary>Cómo se usa</summary>Agrega islas aquí y configura cada ruta en su encabezado (contenedores, desde n.º, totales de NEX y DC). En cada contenedor agrega sacas con + NEX / + DC (máx. 3). En el celular, toca «Editar» en la ruta para agregar o quitar sacas. Clic en un ID lo copia; clic en un contenedor o n.º de saca lo marca en verde. Las rutas asignadas se pliegan solas. Escanea con la tecla /. Todo se guarda solo.</details>
     </aside>
     <div>
       <div class="tools">
@@ -106,7 +107,7 @@
     <button class="pri" id="skScanGo">Leer</button>
   </div>
   <div class="box addf f4">
-    <label>Tipo<select id="skT" style="min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:inherit"><option value="NEX">NEX</option><option value="DC">DC</option></select></label>
+    <label>Tipo<select id="skT" style="min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:inherit;font-size:16px"><option value="NEX">NEX</option><option value="DC">DC</option></select></label>
     <label>N.º de saca<input id="skN" type="number" placeholder="Ej.: 10000 o 515"></label>
     <label>ID de la saca<input id="skI" type="number" placeholder="ID que trae el QR"></label>
     <button class="pri" id="skGo">Guardar saca</button>
